@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "flow-takes" / "scripts"))
+from exports import inspect_media
 from local_flow import LocalFlow
 
 PNG = b"\x89PNG\r\n\x1a\nfixture"
@@ -66,6 +67,7 @@ class LocalFlowTests(unittest.TestCase):
         self.addCleanup(sockets.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        os.environ["FLOW_TAKES_HOME"] = str(Path(tmp.name) / "managed")
         self.image = Path(tmp.name, "reference.png")
         self.image.write_bytes(PNG)
         self.video = Path(tmp.name, "edit.mp4")
@@ -89,8 +91,25 @@ class LocalFlowTests(unittest.TestCase):
         self.assertEqual(self.wire.requests[0][0], ("127.0.0.1", 8001))
         self.assertNotIn("Authorization", self.wire.requests[0][2])
 
+    def test_client_count_and_balance_are_distinct(self):
+        for client, total, expected in (
+            ({"ok": True, "credits": 30}, 30, 30),
+            ({"ok": True, "credits": 0}, 0, 0),
+            ({"ok": False, "credits": None, "error": TOKEN}, None, None),
+            ({"ok": False, "credits": 30}, 30, None),
+            ({"ok": True, "credits": 2}, 30, None),
+            ({"ok": True, "credits": False}, 0, None),
+        ):
+            with self.subTest(client=client):
+                self.wire.reply({"status": "healthy", "extension_connected": True, "has_flow_key": True})
+                self.wire.reply({"client_count": 1, "clients": [client], "total_credits": total})
+                report = self.client.status()
+                self.assertTrue(report["ready"])
+                self.assertEqual(report["credits"], expected)
+                self.assertNotIn(TOKEN, str(report))
+
     def test_no_ambiguous_destinations(self):
-        for counts in ({"client_count": 2}, {"clients": [{}, {}]}, {},
+        for counts in ({"client_count": 2}, {"clients": [{}, {}]}, {"clients": [None]}, {},
                        {"client_count": 1, "clients": [{}, {}]}, {"client_count": True}):
             self.wire.reply({"extension_connected": True, "has_flow_key": True})
             self.wire.reply({"total_credits": 250, **counts})
@@ -111,6 +130,31 @@ class LocalFlowTests(unittest.TestCase):
         self.wire.reply({"extension_connected": True, "has_flow_key": True})
         self.wire.reply({"detail": TOKEN}, 503)
         self.assertIsNone(self.client.status()["credits"])
+
+    def test_unverified_listener_never_receives_managed_key_prompt_or_media(self):
+        self.wire.reply({"status": "healthy"})
+        with patch("runtime.managed_connection", return_value=("http://127.0.0.1:17982", TOKEN)):
+            self.client = LocalFlow()
+            with self.assertRaisesRegex(RuntimeError, "Cannot verify"):
+                self.send("image", inputs={"refs": [str(self.image)]})
+        self.assertEqual(len(self.wire.requests), 1)
+        addr, line, headers, body = self.wire.requests[0]
+        self.assertEqual(addr, ("127.0.0.1", 17982))
+        self.assertEqual(line, "GET /health HTTP/1.1")
+        self.assertRegex(headers["X-Flow-Challenge"], r"^[a-f0-9]{64}$")
+        self.assertNotIn("Authorization", headers)
+        self.assertNotIn(TOKEN, str(headers))
+        self.assertEqual(body, {})
+
+    def test_credit_check_binds_all_uploads_and_generation_to_that_profile(self):
+        self.wire.reply({"extension_connected": True, "has_flow_key": True})
+        self.wire.reply({"clients": [{"client_id": "profile-a", "ok": True, "credits": 40}]})
+        self.assertTrue(self.client.status()["ready"])
+        self.wire.reply({"media_id": "my-upload"})
+        self.wire.reply({"job_id": "job-1", "status": "processing"})
+        self.send("video", inputs={"refs": [str(self.image)]})
+        self.assertEqual([r[2].get("X-Client-Id") for r in self.wire.requests],
+                         [None, None, "profile-a", "profile-a"])
 
     def test_loopback_origins_only(self):
         for origin in ("https://example.org", "ftp://127.0.0.1", "http://localhost:0",
@@ -148,6 +192,19 @@ class LocalFlowTests(unittest.TestCase):
             {"media_id": None, "type": "music", "timestamp": 10},
         ])
 
+    def test_history_uses_mime_and_filters_before_limiting(self):
+        entries = [
+            {"media_id": "theme", "timestamp": 8, "type": "image", "mime_type": "audio/mp4", "prompt": TOKEN},
+            {"media_id": "title", "timestamp": 9, "type": "image", "mime_type": "image/svg+xml"},
+            {"media_id": "cover", "timestamp": 10, "type": "image"},
+        ]
+        for kind, expected, media_id in (("music", "audio", "theme"), ("svg", "svg", "title"),
+                                         ("image", "image", "cover")):
+            self.wire.reply({"history": entries})
+            [record] = self.client.history(1, kind)
+            self.assertEqual((record["type"], record["media_id"]), (expected, media_id))
+            self.assertNotIn(TOKEN, str(record))
+
     def test_history_recovery_only_downloads_exact_managed_match(self):
         self.wire.reply({"history": [
             {"media_id": "abc", "url": "https://cdn.invalid/download/file.png?secret=hidden"},
@@ -161,6 +218,49 @@ class LocalFlowTests(unittest.TestCase):
         self.wire.reply({"history": [ITEM]})
         with self.assertRaises(RuntimeError):
             self.client.recover("ab", self.dest)
+
+    def test_original_model_defaults_and_aliases(self):
+        for kind, options, expected in (
+            ("image", {}, {"model": "beluga", "size": "1024x1024"}),
+            ("image", {"model": "nb3", "count": 3}, {"model": "beluga", "size": "1024x1024"}),
+            ("image", {"model": "lite"}, {"model": "harbor_seal", "size": "1024x1024"}),
+            ("video", {}, {"aspect": "landscape", "duration": 10}),
+            ("video", {"model": "omni", "count": 2}, {"aspect": "landscape", "duration": 10}),
+            ("video", {"model": "veo"}, {"aspect": "landscape", "duration": 10, "video_model": "veo_2"}),
+            ("music", {}, {"model": "producer:standard"}),
+            ("music", {"model": "standard", "count": 4}, {"model": "producer:standard"}),
+            ("music", {"model": "producer:pro"}, {"model": "producer:pro"}),
+        ):
+            with self.subTest(kind=kind, options=options):
+                self.wire.reply({"data": [ITEM]})
+                self.send(kind, options=options)
+                self.assertEqual(self.wire.requests[-1][3], {
+                    "prompt": "Evening sky", "n": options.get("count", 1), **expected,
+                })
+
+    def test_bad_counts_never_upload_or_submit(self):
+        for kind, options in (
+            ("image", {"count": 0}), ("image", {"count": True}), ("video", {"count": 21}),
+            ("video", {"count": 2, "edit_id": "clip"}), ("music", {"count": 5}),
+            ("layers", {"count": 1, "source_id": "scene"}), ("svg", {"count": 1}),
+        ):
+            with self.subTest(kind=kind, options=options), self.assertRaises(ValueError):
+                self.send(kind, options=options)
+        self.assertEqual(self.wire.requests, [])
+
+    def test_omni_frame_pair_and_reference_batch(self):
+        self.wire.reply({"job_id": "video_1", "status": "processing"}, 202)
+        self.send("video", options={"start_id": "a", "end_id": "b", "model": "omni_flash", "duration": 8})
+        self.assertEqual(self.wire.requests[-1][3], {
+            "prompt": "Evening sky", "n": 1, "duration": 8, "aspect": "landscape",
+            "start_media_id": "a", "end_media_id": "b",
+        })
+        self.wire.reply({"media_id": "studio"})
+        self.wire.reply({"data": [{"media_id": "first"}, {"media_id": "second"}]})
+        result = self.send("video", inputs={"refs": [str(self.image)]},
+                           options={"ref_ids": ["subject"], "count": 2})
+        self.assertEqual(self.wire.requests[-1][3]["ref_media_ids"], ["subject", "studio"])
+        self.assertEqual([item["media_id"] for item in result["items"]], ["first", "second"])
 
     def test_single_local_image_reference_needs_no_staging_upload(self):
         self.wire.reply({"data": [{**ITEM, "revised_prompt": TOKEN}]})
@@ -311,6 +411,40 @@ class LocalFlowTests(unittest.TestCase):
         self.assertTrue(self.wire.requests[-1][3]["inline"])
         self.assertEqual(self.wire.requests[-1][3]["aspect"], "portrait")
         self.assertTrue(all("Idempotency-Key" not in req[2] for req in self.wire.requests))
+
+    def test_inline_and_recovered_svg_keep_live_text_without_remote_fonts(self):
+        css = "@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@700');"
+        markup = (f'<svg xmlns="http://www.w3.org/2000/svg"><style>{css}'
+                  '.title {font-family: Outfit, sans-serif}</style><text class="title">Fox</text></svg>')
+        url = "/download/flowagent_svg_1234_fox.svg"
+        self.wire.reply({"media_id": "poster", "url": url, "svg": markup, "preview_url": TOKEN})
+        [item] = self.send("svg", options={"source_id": "sketch", "ref_ids": ["paper"]})["items"]
+        self.assertEqual(self.wire.requests[-1][3], {
+            "prompt": "Evening sky", "aspect": "square", "inline": True,
+            "base_media_id": "sketch", "ref_media_ids": ["paper"],
+        })
+        self.assertNotIn(TOKEN, str(item))
+        self.assertEqual(item["url"], url)
+        self.client.download(item, self.dest)
+        self.assertEqual(self.dest.read_text(), markup.replace(css, ""))
+        self.assertEqual(inspect_media(self.dest, "svg")["ext"], ".svg")
+        self.wire.reply({"history": [{"media_id": "poster", "url": url}]})
+        self.wire.reply(markup.encode())
+        recovered = self.dest.with_name("recovered")
+        self.client.recover("poster", recovered)
+        self.assertEqual(self.dest.read_bytes(), recovered.read_bytes())
+        self.assertEqual(len(self.wire.requests), 3)
+
+    def test_unrelated_svg_resources_still_fail_validation(self):
+        for n, url in enumerate(("https://fonts.googleapis.com.invalid/css2?family=Example",
+                                 "https://outside.invalid/style.css")):
+            markup = f'<svg><style>@import url("{url}");</style><text>Fox</text></svg>'
+            path = self.dest.with_name(f"external{n}")
+            self.client.download({"svg": markup}, path)
+            self.assertEqual(path.read_text(), markup)
+            with self.assertRaises(ValueError):
+                inspect_media(path, "svg")
+        self.assertEqual(self.wire.requests, [])
 
     def test_inline_data_and_exclusive_write(self):
         data = {"b64_json": base64.b64encode(PNG).decode()}

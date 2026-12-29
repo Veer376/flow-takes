@@ -2,5 +2,6 @@
 *.png binary
 *.webp binary
 *.mp4 binary
+*.m4a binary
 *.woff2 binary
 *.zip binary

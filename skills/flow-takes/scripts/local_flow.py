@@ -1,4 +1,4 @@
-"""One request at a time to a user-selected, local Flow-compatible API.
+"""Send programmatic generation requests to the local Flow Agent API.
 
 No provider login, service startup, redirects, proxy, or automatic retries.
 The caller controls approval, polling, media inspection and publication.
@@ -7,10 +7,12 @@ The caller controls approval, polling, media inspection and publication.
 from __future__ import annotations
 
 import base64
+import hmac
 import http.client
 import json
 import os
 import re
+import secrets
 from pathlib import Path
 
 _DEFAULT = "http://127.0.0.1:8001"
@@ -33,6 +35,22 @@ _SIZES = {
     "square": "1024x1024", "landscape": "1792x1024", "portrait": "1024x1792",
     "4x3": "1024x768", "3x4": "768x1024",
 }
+# Match the Flow skill's shortcuts before constructing the API body. Omitting
+# video_model lets Flow Agent pick the Omni key for this duration/input mode.
+_IMAGE_MODELS = {
+    "nb3": "beluga", "pro": "beluga", "nano_banana_3": "beluga",
+    "standard": "narwhal", "nano_banana_2": "narwhal", "lite": "harbor_seal",
+    "nano_banana_pro": "gem_pix_2",
+}
+_OMNI = {"omni_flash", "omni", "flash", "default", "abra"}
+_MUSIC_MODELS = {"standard": "producer:standard", "pro": "producer:pro"}
+_MAX_COUNT = {"image": 20, "video": 20, "music": 4}
+# Flow can inline raster plates but still prepend a Google Fonts import.
+# Keep the family names and text. Strict SVG validation still runs on save.
+_FONT_IMPORT = re.compile(
+    rb"""(<style(?:\s[^<>]*)?>\s*)(?:@import\s+url\(\s*['"]?https://fonts\.googleapis\.com/"""
+    rb"""css2?\?[^'")<>\s]+['"]?\s*\)\s*;\s*)+""", re.IGNORECASE,
+)
 _MAX_MEDIA = 256 * 1024 * 1024
 _MAX_JSON = 64 * 1024 * 1024
 _ERRORS = {
@@ -97,10 +115,38 @@ def _source(path: str, kind: str) -> str:
     return f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
 
 
+def _credit_report(report: dict) -> tuple[int | None, int | None]:
+    """Distinguish a connected session from a successful balance lookup."""
+    clients = report.get("clients")
+    if "clients" in report and (not isinstance(clients, list) or not all(isinstance(c, dict) for c in clients)):
+        return None, None
+    count = report.get("client_count", len(clients) if clients is not None else None)
+    if type(count) is not int or count < 0 or (clients is not None and count != len(clients)):
+        return None, None
+    balance = report.get("total_credits")
+    if count == 1 and clients:
+        client = clients[0]
+        if client.get("ok", True) is not True:
+            return count, None
+        if "credits" in client:
+            if "total_credits" in report and (type(balance) is not int or balance != client["credits"]):
+                return count, None
+            balance = client["credits"]
+    return count, balance if type(balance) is int and balance >= 0 else None
+
+
 class LocalFlow:
     def __init__(self) -> None:
-        self._origin = _origin(os.environ.get("FLOW_TAKES_URL", _DEFAULT))
-        self._key = os.environ.get("FLOW_TAKES_KEY", "")
+        from runtime import managed_connection
+        configured = os.environ.get("FLOW_TAKES_URL")
+        managed = managed_connection() if configured is None else None
+        self._managed = managed is not None
+        origin, key = managed or (configured if configured is not None else _DEFAULT, "")
+        self._origin = _origin(origin)
+        self._key = os.environ.get("FLOW_TAKES_KEY") or key
+        self._profile = None
+        if self._managed and not self._key:
+            raise RuntimeError("Start the managed Flow Agent with serve before checking its status.")
         if self._key and not re.fullmatch(r"[\x21-\x7e]{1,4096}", self._key):
             raise ValueError("FLOW_TAKES_KEY must be a single visible ASCII token.")
 
@@ -124,13 +170,27 @@ class LocalFlow:
         path = sep + name
         return path if _ASSET.fullmatch(path) else None
 
+    def _verify_server(self, connection):
+        # Never send a managed credential or user input to an unknown listener.
+        challenge = secrets.token_hex(32)
+        message = f"flow-takes/api/{challenge}".encode("ascii")
+        expected = hmac.digest(self._key.encode("ascii"), message, "sha256").hex()
+        connection.request("GET", "/health", headers={"X-Flow-Challenge": challenge})
+        with connection.getresponse() as response:
+            proof = response.getheader("X-Flow-Proof", "")
+            if (response.status != 200 or response.will_close or len(response.read(4097)) > 4096
+                    or not proof.isascii() or not hmac.compare_digest(proof, expected)):
+                raise _AuthorizationError("Cannot verify the managed Flow Agent. Check setup and the local port.")
+        # Keep this exact connection for the request. A disconnect must end the attempt.
+        connection.auto_open = False
+
     def _read(self, path: str, body: dict | None = None, key: str | None = None,
               *, timeout: int = 30, media: bool = False) -> bytes:
         scheme, host, port = self._origin
         cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
         connection = cls(host, port, timeout=timeout)
         headers = {"Accept": "*/*" if media else "application/json"}
-        if self._key:
+        if self._key and path != "/health":
             headers["Authorization"] = "Bearer " + self._key
         if key:
             headers["Idempotency-Key"] = key
@@ -139,6 +199,10 @@ class LocalFlow:
             headers["Content-Type"] = "application/json"
             payload = json.dumps(body, allow_nan=False).encode()
         try:
+            if self._managed:
+                self._verify_server(connection)
+            if body is not None and self._profile:
+                headers["X-Client-Id"] = self._profile
             connection.request("POST" if body is not None else "GET", path, payload, headers)
             with connection.getresponse() as response:
                 if response.status not in (200, 201, 202):
@@ -154,7 +218,7 @@ class LocalFlow:
                     raise RuntimeError("Local Flow returned an empty, incomplete or oversized response.")
                 return data
         except (OSError, http.client.HTTPException, ValueError):
-            message = "Could not complete the request to the local Flow server."
+            message = "Cannot reach Flow Agent. Check that the runtime is running. See references/setup.md."
             if body is not None:
                 message += " The request may have reached Flow. Check history before retrying."
             raise RuntimeError(message) from None
@@ -173,6 +237,7 @@ class LocalFlow:
         raise RuntimeError("Expected a JSON object from the local Flow server.")
 
     def status(self) -> dict:
+        self._profile = None
         health = self._json("/health", timeout=5)
         connected = health.get("extension_connected") is True
         signed_in = health.get("has_flow_key") is True
@@ -181,15 +246,11 @@ class LocalFlow:
         if ready:
             try:
                 report = self._json("/v1/credits")
-                clients = report.get("clients")
-                inferred = len(clients) if isinstance(clients, list) else None
-                supplied = report.get("client_count", inferred)
-                if (type(supplied) is int and supplied >= 0 and
-                        ("clients" not in report or inferred == supplied)):
-                    count = supplied
-                total = report.get("total_credits")
-                if type(total) is int and total >= 0:
-                    credits = total
+                count, credits = _credit_report(report)
+                if count == 1 and report.get("clients"):
+                    profile = report["clients"][0].get("client_id")
+                    if self._valid_id(profile):
+                        self._profile = profile
             except _AuthorizationError:
                 raise
             except RuntimeError:
@@ -203,14 +264,26 @@ class LocalFlow:
             return [entry for entry in records if isinstance(entry, dict)]
         raise RuntimeError("Unexpected history response from the local Flow server.")
 
-    def history(self, limit: int = 10) -> list[dict]:
+    def history(self, limit: int = 10, kind: str | None = None) -> list[dict]:
         if type(limit) is not int or limit < 1:
             raise ValueError("History limit must be a positive integer.")
+        types = ("image", "video", "audio", "music", "svg")
+        if kind not in (None, "all", *types):
+            raise ValueError("Unknown media type.")
+        selected = {"audio", "music"} if kind in ("audio", "music") else {kind}
         rows = []
         for entry in self._history():
-            kind, stamp, mid = (entry.get(k) for k in ("type", "timestamp", "media_id"))
+            media, stamp, mid = (entry.get(k) for k in ("type", "timestamp", "media_id"))
+            # Older Flow Agent versions labelled some M4A files as images.
+            mime = entry.get("mime_type")
+            if isinstance(mime, str) and mime.startswith(("image/", "audio/", "video/")):
+                media = "svg" if mime == "image/svg+xml" else mime.split("/", 1)[0]
+            if media not in types:
+                media = "media"
+            if kind not in (None, "all") and media not in selected:
+                continue
             rows.append({
-                "type": kind if kind in ("image", "video", "audio", "music", "svg") else "media",
+                "type": media,
                 "timestamp": stamp if type(stamp) is int else None,
                 "media_id": mid if self._valid_id(mid) else None,
             })
@@ -257,6 +330,8 @@ class LocalFlow:
                     raise RuntimeError("Local Flow did not provide an upload ID.")
             elif kind == "svg" and isinstance(entry.get("svg"), str) and entry["svg"]:
                 item["svg"] = entry["svg"]
+                if url := self._asset(entry.get("url")):
+                    item["url"] = url
             elif url := self._asset(entry.get("url")):
                 item["url"] = url
             elif isinstance(entry.get("b64_json"), str):
@@ -324,8 +399,16 @@ class LocalFlow:
             }.get(kind, ())
             if aspect not in choices:
                 raise ValueError(f"Unsupported {kind} aspect. Choose from {', '.join(choices)}.")
+        if "count" in options:
+            maximum = _MAX_COUNT.get(kind)
+            if not maximum:
+                raise ValueError("Only image, video and music requests take a count.")
+            if type(options["count"]) is not int or not 1 <= options["count"] <= maximum:
+                raise ValueError(f"Choose a {kind} count from 1 to {maximum}.")
         if kind == "video":
             editing = source or source_id or edit_id
+            if editing and options.get("count", 1) != 1:
+                raise ValueError("Video edits produce one result per request.")
             if editing and any((start, end, start_id, end_id)):
                 raise ValueError("A video edit cannot also specify frames.")
             if editing and (model or options.get("seed") is not None):
@@ -352,7 +435,7 @@ class LocalFlow:
         if keyed:
             if not self._valid_id(key):
                 raise ValueError("A valid idempotency key is required.")
-            body["n"] = 1
+            body["n"] = options.get("count", 1)
             if options.get("seed") is not None:
                 body["seed"] = options["seed"]
         if kind not in ("layers", "upload"):
@@ -382,7 +465,8 @@ class LocalFlow:
             elif source_id:
                 body["media_id" if kind == "layers" else "base_media_id"] = source_id
         elif kind == "image":
-            body.update(size=_SIZES[aspect or "square"], model=model or "nb3")
+            model = model or "nb3"
+            body.update(size=_SIZES[aspect or "square"], model=_IMAGE_MODELS.get(model.lower(), model))
             if len(refs) == 1 and not ids:
                 body["image_base64"] = _source(refs[0], "image")
                 refs = []
@@ -391,8 +475,8 @@ class LocalFlow:
             start_id, end_id = options.get("start_id"), options.get("end_id")
             edit_id = source_id or options.get("edit_id")
             body.update(aspect=aspect or "landscape", duration=options.get("duration", 10))
-            if model and model != "omni_flash":
-                body["video_model"] = model
+            if model and model.lower() not in _OMNI:
+                body["video_model"] = "veo_2" if model.lower() == "veo" else model
             if source or edit_id:
                 body["is_video"] = True
             if source or start:
@@ -402,7 +486,8 @@ class LocalFlow:
             if end or end_id:
                 body["end_media_id"] = end_id or upload(end)
         elif kind == "music":
-            body["model"] = model or "producer:standard"
+            model = model or "producer:standard"
+            body["model"] = _MUSIC_MODELS.get(model.lower(), model)
             for setting in ("duration", "loop"):
                 if setting in options:
                     body[setting] = options[setting]
@@ -427,6 +512,8 @@ class LocalFlow:
             raise RuntimeError("No managed local download. Check Flow history for this media ID.")
         if not data or len(data) > _MAX_MEDIA:
             raise RuntimeError("Local Flow returned empty or oversized media.")
+        if "svg" in item or str(item.get("url", "")).lower().endswith(".svg"):
+            data = _FONT_IMPORT.sub(rb"\1", data)
         try:
             stream = target.open("xb")
         except OSError:

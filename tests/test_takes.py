@@ -76,7 +76,7 @@ class TakesTests(unittest.TestCase):
         return json.loads(result.stdout)
 
     def plan(self, kind, *args, name="shot"):
-        return self.command("plan", kind, "--out", self.project, "--name", name, *args)
+        return self.command("plan", kind, "--via", "browser", "--out", self.project, "--name", name, *args)
 
     def start(self, cost, cap, name="shot"):
         return self.command("start", self.project, name, "--credits", cost, "--max-credits", cap)

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flow Takes — Google Flow for Codex and Claude Code</title>
-<meta name="description" content="A free agent skill for Google Flow. Create images, video, music and layered artwork. Save every version in your project and retake a single shot.">
+<title>Flow Takes — Use Google Flow credits from Codex and Claude Code</title>
+<meta name="description" content="Generate images, video, music, SVGs and layers programmatically through Flow Agent with your Google Flow credits. For Codex and Claude Code.">
 <meta name="theme-color" content="#fbf7ed">
 <link rel="canonical" href="https://veer376.github.io/flow-takes/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Flow Takes — Keep the good takes.">
-<meta property="og:description" content="Make media in Google Flow from your coding agent. Change one shot and keep the rest.">
+<meta property="og:title" content="Flow Takes — Run Flow from code.">
+<meta property="og:description" content="Use your Google Flow credits from Codex or Claude Code through the local Flow Agent API.">
 <meta property="og:image" content="https://veer376.github.io/flow-takes/media/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -36,13 +36,13 @@
 <section class="hero wrap">
   <div class="pitch">
     <p class="label"><i></i> Google Flow skill · Preview</p>
-    <h1>Keep the<br>good takes<span>.</span></h1>
-    <p class="intro">Make images, videos and music in Google Flow from Codex or Claude Code. Redo one shot and keep every version in your project.</p>
+    <h1>Run Flow<br>from code<span>.</span></h1>
+    <p class="intro">Use your Google Flow credits from Codex or Claude Code. Your agent calls the local Flow Agent API to create images, video and music.</p>
     <div class="actions">
       <a href="#install" class="button" data-copy="prompt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy install prompt</span></a>
-      <a href="#guide" class="sub">See how <span aria-hidden="true">↓</span></a>
+      <a href="#fox" class="sub">Watch the fox <span aria-hidden="true">↓</span></a>
     </div>
-    <p class="fine">Free and open source. Try it offline without an account.</p>
+    <p class="fine">Free skill. Live generation uses your Flow account.</p>
   </div>
   <div class="demo">
     <div class="viewer">
@@ -53,9 +53,9 @@
       </div>
       <div class="controls">
         <div class="shots" role="group" aria-label="Choose a shot">
-          <button aria-label="Shot 1, harbor" aria-pressed="false" data-shot="0"><img src="media/harbor.svg" alt=""><span>01</span></button>
-          <button aria-label="Shot 2, flight" aria-pressed="true" data-shot="1"><img id="thumb" src="media/flight.svg" alt=""><span>02</span></button>
-          <button aria-label="Shot 3, island" aria-pressed="false" data-shot="2"><img src="media/island.svg" alt=""><span>03</span></button>
+          <button aria-label="Shot 01, harbor" aria-pressed="false" data-shot="0"><img src="media/harbor.svg" alt=""><span>01</span></button>
+          <button aria-label="Shot 02, flight" aria-pressed="true" data-shot="1"><img id="thumb" src="media/flight.svg" alt=""><span>02</span></button>
+          <button aria-label="Shot 03, island" aria-pressed="false" data-shot="2"><img src="media/island.svg" alt=""><span>03</span></button>
         </div>
         <button class="flip" id="flip" aria-controls="scene">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6"/></svg>
@@ -68,25 +68,136 @@
   </div>
 </section>
 
+<section id="fox" class="showcase" aria-label="The Fox Who Stole the Moon and how it was made">
+  <div class="wrap">
+    <div class="film-tabs" role="tablist" aria-label="Explore the film" hidden>
+      <button role="tab" id="fox-film" aria-controls="film-panel" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg>Film</button>
+      <button role="tab" id="fox-images" aria-controls="art-panel" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.6"/><path d="m4 19 5-6 3 3 4-6 5 6"/></svg>Images</button>
+      <button role="tab" id="fox-layers" aria-controls="layers-panel" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>Layers</button>
+      <button role="tab" id="fox-svg" aria-controls="svg-panel" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16 2-8 14-5-5 14-8 2zM21 3l-8.5 8.5M5 15l-3 3 4 4 3-3"/><circle cx="11" cy="13" r="2"/></svg>SVG</button>
+      <button role="tab" id="fox-music" aria-controls="score-panel" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 5v14M12 2v20M16.5 7v10M21 9v6"/></svg>Music</button>
+    </div>
+
+    <div id="film-panel" class="feature" role="tabpanel" aria-labelledby="fox-film">
+      <div class="stage cinema">
+        <video id="film" width="1920" height="1080" controls playsinline preload="none" poster="media/fox/leap.webp" aria-label="The Fox Who Stole the Moon" aria-describedby="film-description">
+          <source src="media/fox/the-fox-who-stole-the-moon.mp4" type="video/mp4">
+          <track kind="captions" src="media/fox/sounds.vtt" srclang="en" label="English">
+          <a href="media/fox/the-fox-who-stole-the-moon.mp4">Open the MP4</a>
+        </video>
+        <button class="film-start" id="film-start" aria-label="Play film 0:10, The Fox Who Stole the Moon" aria-controls="film" hidden>
+          <span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 3 21 12 6 21Z"/></svg>Play film <small>0:10</small></span>
+        </button>
+        <p class="sr" id="film-description">A paper forest unfolds at dusk. A fox leaps above the trees and catches the crescent moon. The forest goes dark. The fox lands with the glowing moon in its mouth. Instrumental music and sound effects accompany the story. There is no dialogue.</p>
+      </div>
+      <div class="story">
+        <p class="label">Nano Banana 3 · Short film</p>
+        <h2>The Fox Who<br> Stole the Moon</h2>
+        <p>A paper fox takes a running leap at the moon. Aryaveer used Nano Banana 3 for the artwork, Flow for the layers and code for the animation.</p>
+        <p id="film-error" role="alert" hidden>Can’t play it here? <a href="media/fox/the-fox-who-stole-the-moon.mp4">Open the MP4</a>.</p>
+        <button class="explore" data-next="fox-images" hidden>See the artwork <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+
+    <div id="art-panel" class="feature" role="tabpanel" tabindex="0" aria-labelledby="fox-images" hidden>
+      <div class="stage sketches">
+        <figure><img width="720" height="720" loading="lazy" src="media/fox/fox.webp" alt="An orange fox sitting beneath a gold moon and stars"><figcaption>First sketch</figcaption></figure>
+        <figure><img width="720" height="720" loading="lazy" src="media/fox/parts.webp" alt="A matching head, body, tail and two legs laid out separately"><figcaption>Parts sheet</figcaption></figure>
+      </div>
+      <div class="story">
+        <p class="label">Nano Banana 3 · Images</p>
+        <h2>One fox,<br> five pieces.</h2>
+        <p>The first fox could sit. To make it run, Aryaveer asked for a head, body, tail and two legs on white. Splitting and reusing the legs gave the fox eleven moving parts.</p>
+        <button class="explore" data-next="fox-layers">Build the forest <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+
+    <div id="layers-panel" class="feature" role="tabpanel" aria-labelledby="fox-layers" hidden>
+      <div class="stage layers" role="img" aria-label="Layered paper forest at dusk, from sky to ferns">
+        <img src="media/fox/forest-0.webp" width="1376" height="768" loading="lazy" alt="">
+        <img src="media/fox/forest-1.webp" width="1376" height="768" loading="lazy" alt="">
+        <img src="media/fox/forest-2.webp" width="1376" height="768" loading="lazy" alt="">
+        <img src="media/fox/forest-3.webp" width="1376" height="768" loading="lazy" alt="">
+        <img src="media/fox/forest-4.webp" width="1376" height="768" loading="lazy" alt="">
+      </div>
+      <div class="story">
+        <p class="label">Flow · Image Extract</p>
+        <h2>Unfold the forest.</h2>
+        <p>Image Extract split the landscape into five PNGs. Each folds up separately in the film. Slide left to peel away the forest, one layer at a time.</p>
+        <label class="layer-label" for="depth">Visible layers <output id="depth-value" for="depth">5 / 5 · Ferns</output></label>
+        <input type="range" id="depth" min="1" max="5" step="1" value="5">
+      </div>
+    </div>
+
+    <div id="svg-panel" class="feature" role="tabpanel" aria-labelledby="fox-svg" hidden>
+      <div class="stage lettering">
+        <svg viewBox="0 0 1024 1024" role="img" aria-label="Editable Night Fox study with a seated fox under a crescent moon">
+          <defs>
+            <filter id="ground-shadow" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceAlpha" result="blur" stdDeviation="8"/>
+              <feFlood flood-color="#132527" flood-opacity=".22" result="color"/>
+              <feComposite in="color" in2="blur" operator="in"/>
+            </filter>
+            <image id="fox-cutout" x="24" y="382" width="584" height="584" href="media/fox/sitting.webp"/>
+          </defs>
+          <image href="media/fox/dusk.webp" width="1024" height="1024"/>
+          <g transform="translate(310 886) scale(1 .08) skewX(32) translate(-310 -886)">
+            <use href="#fox-cutout" filter="url(#ground-shadow)"/>
+          </g>
+          <use href="#fox-cutout"/>
+          <text id="fox-lettering" x="512" y="108" fill="#f5ebd1" text-anchor="middle" font-size="72" font-weight="700" letter-spacing=".14em">NIGHT FOX</text>
+        </svg>
+      </div>
+      <div class="story">
+        <p class="label">Flow · SVG Editor</p>
+        <h2>Retitle the poster.</h2>
+        <p>The fox and hills are images. An SVG filter casts the shadow. The title is editable text, so you can change it without redrawing the poster.</p>
+        <label class="layer-label" for="poster-title">Poster title</label>
+        <input id="poster-title" type="text" maxlength="18" value="NIGHT FOX" placeholder="Type a title" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+
+    <div id="score-panel" class="feature" role="tabpanel" aria-labelledby="fox-music" hidden>
+      <div class="stage recording">
+        <img width="1248" height="702" src="media/fox/title.webp" loading="lazy" alt="The closing title over a moonlit paper forest">
+      </div>
+      <div class="story">
+        <p class="label">Flow Music · Lyria</p>
+        <h2>Hear the score.</h2>
+        <p>Listen for the beat at 6.5 seconds, when the forest goes dark. Here’s the music on its own, before the paper rustles, footsteps and chimes were added.</p>
+        <audio id="score" controls preload="none" aria-label="The Fox Who Stole the Moon, instrumental score" src="media/fox/moon.m4a">
+          <a href="media/fox/moon.m4a">Open the score</a>
+        </audio>
+        <button class="explore" data-next="fox-film"><span aria-hidden="true">←</span> Back to the film</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="guide" class="wrap guide">
   <div class="section-title"><p class="label">01 / Workflow</p>
-    <h2>From prompt to project.</h2>
+    <h2>From prompt to files.</h2>
   </div>
   <div class="steps">
     <article>
-      <div class="art prompt-art"><span class="bubble">Use this photo as the first frame. Show me the cost before you start.</span><svg class="cursor" viewBox="0 0 40 48" aria-hidden="true"><path d="M3 4l34 24-17 2-7 14Z" fill="#f3552c" stroke="#192d30" stroke-width="3" stroke-linejoin="round"/></svg></div>
-      <h3>Plan the shot</h3>
-      <p>Give your agent a brief and the files to use. It checks the selected settings and credit cost with you before spending.</p>
+      <div class="art prompt-art"><span class="bubble">Use this photo as the first frame. Make a ten-second clip.</span><svg class="cursor" viewBox="0 0 40 48" aria-hidden="true"><path d="M3 4l34 24-17 2-7 14Z" fill="#f3552c" stroke="#192d30" stroke-width="3" stroke-linejoin="round"/></svg></div>
+      <h3>Check the account</h3>
+      <p>Your agent checks the local server, signed-in session and credit balance. You choose the project, references and budget.</p>
     </article>
     <article>
       <div class="art papers"><img src="media/flight.svg" loading="lazy" alt="First daytime take"><img src="media/night.svg" loading="lazy" alt="Second nighttime take"></div>
-      <h3>Ask for a retake</h3>
-      <p>“Make just the flight a night scene.” Your agent saves a second take of shot 02. The harbor and the island stay as they were.</p>
+      <h3>Send the request</h3>
+      <p>A Python command sends the prompt, model and media IDs to Flow Agent. The extension connects your signed-in Flow session.</p>
     </article>
     <article>
       <div class="art files"><div><b>02-flight</b><code>take-01/02-flight.svg</code><code>take-02/02-flight.svg</code></div></div>
-      <h3>Keep both files</h3>
-      <p>Flow Takes checks the downloads and builds a local review page. If a download stalls, your agent looks for the existing result in Flow before you spend more credits.</p>
+      <h3>Keep every take</h3>
+      <p>Your agent saves the files and builds a local review page. Ask for a night flight and only shot 02 gets a second take.</p>
     </article>
   </div>
   <div class="samplelinks"><a href="example/takes.html">Open the actual review board ↗</a>
@@ -98,14 +209,14 @@
 <section id="install" class="wide">
   <div class="wrap install">
     <div><p class="label">02 / Install</p><h2>Paste this into <br>your agent.</h2>
-    <p>This setup makes the sample board on your computer. You can stop there or connect Google Flow for your own project.</p>
-    <p class="need">You’ll need Python 3.10+ and Node.js 20+ for this setup. Live creation also needs Chrome, Browser Sense and access to Google Flow.</p></div>
+    <p>Your agent checks for Flow Agent on your computer. For a fresh install, it sets up the server and shows you which extension folder to load in Chrome.</p>
+    <p class="need">The skill needs Python 3.10+. This installer uses Node.js. A new runtime also needs Git, uv, Chrome and an eligible Google Flow account.</p></div>
     <div class="console">
-      <div class="bar"><span>Install &amp; try offline</span><button data-copy="prompt" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div>
-      <pre id="prompt">Install Flow Takes for yourself and show me its offline demo.
+      <div class="bar"><span>Install &amp; check Flow</span><button data-copy="prompt" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div>
+      <pre id="prompt">Install Flow Takes and check my local Flow Agent connection.
 npx -y skills add Veer376/flow-takes -g -y --skill flow-takes
-Follow the skill’s references/setup.md. Stop after the demo.
-Don’t sign in, upload anything or spend credits.</pre>
+Follow references/setup.md. Reuse my existing runtime if compatible.
+Stop before uploading files, generating media or spending credits.</pre>
       <a href="https://github.com/Veer376/flow-takes#installation">Other install options ↗</a>
     </div>
   </div>
@@ -114,26 +225,27 @@ Don’t sign in, upload anything or spend credits.</pre>
   <p class="label">03 / Try asking</p>
   <h2>Bring your own brief.</h2>
   <div class="examples">
-    <article><div class="bar"><b>Image → video</b><button aria-label="Copy Image → video request" data-copy="ex0" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex0">Use Flow Takes to plan a six-second shot from the kettle photo in my project. Keep the camera still and let steam curl out of the spout.</p></article>
-    <article><div class="bar"><b>Artwork → layers</b><button aria-label="Copy Artwork → layers request" data-copy="ex1" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex1">Use Flow Takes to split my poster into transparent PNG layers. Check that they all share the same canvas.</p></article>
-    <article><div class="bar"><b>Music → project</b><button aria-label="Copy Music → project request" data-copy="ex2" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex2">Use Flow Takes to make an original instrumental for my travel film in Flow Music. If it returns two arrangements, save both so I can compare them.</p></article>
+    <article><div class="bar"><b>Image → video</b><button aria-label="Copy Image → video request" data-copy="ex0" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex0">Use Flow Takes to plan a ten-second Omni Flash clip with my fox drawing as the start frame. Keep the camera still as the fox leaps.</p></article>
+    <article><div class="bar"><b>Artwork → layers</b><button aria-label="Copy Artwork → layers request" data-copy="ex1" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex1">Use Flow Takes to separate my forest illustration into transparent PNG layers for a pop-up book. Check that they share the same canvas.</p></article>
+    <article><div class="bar"><b>Music → project</b><button aria-label="Copy Music → project request" data-copy="ex2" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex2">Use Flow Music to create an instrumental score for my film. Give the fox light plucked strings and a bright chime at the leap. Save all arrangements.</p></article>
   </div>
 </section>
 <section class="wrap faq" id="faq">
   <div><p class="label">04 / FAQ</p><h2>Good to know.</h2></div>
   <div>
-    <details><summary>What does it cost?</summary><p>The skill is free. Google controls model access, quotas and credit charges. Check the <a href="https://support.google.com/flow/answer/16526234?hl=en">current quote in Flow</a>. Flow Takes compares your entered quote with your approval. It cannot cap Google’s billing.</p></details>
-    <details><summary>What happens in my browser?</summary><p>Your agent uses <a href="https://github.com/Veer376/browser-sense">Browser Sense</a> to operate Flow’s visible controls. You sign in yourself. Pairing your regular Chrome through Microsoft’s Playwright Extension can give the agent access to cookies across that profile. A dedicated profile limits that access. <a href="https://github.com/Veer376/flow-takes/blob/main/SECURITY.md">Read about permissions</a>.</p></details>
-    <details><summary>Where do my files go?</summary><p>Google receives the files and prompts submitted to its services. Your agent provider can receive what the agent sees. Flow Takes saves the downloaded versions and a private journal in your chosen project. This website never receives them. You can also import files you download yourself.</p></details>
-    <details><summary>Can it work with my existing server?</summary><p>Yes, if your server supports the <a href="https://github.com/Veer376/flow-takes/blob/main/skills/flow-takes/references/local.md">local Flow API contract</a>. The optional client accepts loopback addresses only. The default browser setup doesn’t need a local server.</p></details>
-    <details><summary>What are the limits of this preview?</summary><p>Google changes the interface, and features vary by account. <a href="https://support.google.com/flow/answer/16729550?hl=en">Image Extract and SVG Editor</a> require an eligible subscription. Use automation only where permitted. The agent may need help with sign-in or finding an export. The offline example and file checks can be tested independently of paid generation. <a href="https://github.com/Veer376/flow-takes#verification">See what we tested</a>.</p></details>
-    <details><summary>How do I update or remove it?</summary><p>Use <code>npx skills update flow-takes -g</code> to update, or <code>npx skills remove flow-takes -g</code> to remove a global install. Project files and Browser Sense stay in place. <a href="https://github.com/Veer376/flow-takes/releases">Release notes ↗</a></p></details>
+    <details><summary>How does it use my Flow credits?</summary><p>The skill is free. Flow Agent submits your request under the Google account connected to its extension. Your plan, model and settings determine the cost. The API shows your balance. Check <a href="https://support.google.com/flow/answer/16526234?hl=en">Google’s credit guidance</a> before approving a request. The client can compare an estimate with your approved limit. Google controls billing.</p></details>
+    <details><summary>How does my agent create media?</summary><p>Codex or Claude Code runs the bundled Python client. It sends your prompt and settings to Flow Agent on your computer, by default at <code>127.0.0.1:8001</code>. The server submits the job, polls for results and returns files and media IDs. Your agent can reuse an ID for the next shot.</p></details>
+    <details><summary>Why does it need Chrome?</summary><p>The Flow Agent extension connects your signed-in Flow and Flow Music tabs to the local server. Sign in yourself and keep a single profile connected. Use a dedicated profile and check the selected project. <a href="https://github.com/Veer376/flow-takes/blob/main/SECURITY.md">Review permissions</a>.</p></details>
+    <details><summary>Where do my files go?</summary><p>Google receives the prompts and files you submit. Your agent provider may receive the content the agent sees. Flow Agent stores downloads locally. The skill saves checked versions and a private journal in your project. This website never receives them.</p></details>
+    <details><summary>Already running Flow Agent?</summary><p>Run <code>takes.py status</code> from the skill’s scripts folder. Keep your trusted installation if it supports the operations you need. Older releases can lack layers, SVG or Flow Music. <a href="https://github.com/Veer376/flow-takes/blob/main/skills/flow-takes/references/setup.md">Check setup</a>.</p></details>
+    <details><summary>What are the limits of this preview?</summary><p>Flow Agent is an independent integration. Model availability, account permissions and service behavior can change. Use it where permitted. The offline demo uses bundled illustrations. The fox film predates this release. We tested the API with simulated Google responses. <a href="https://github.com/Veer376/flow-takes#verification">See what we tested</a>.</p></details>
+    <details><summary>How do I update or remove it?</summary><p>For a global install, run <code>npx skills update flow-takes -g</code>, stop the managed runtime, rerun <code>setup</code> and reload its extension. To remove it, stop the server, remove the extension and run <code>npx skills remove flow-takes -g</code>. Your projects and runtime files stay on disk. <a href="https://github.com/Veer376/flow-takes/releases">Release notes ↗</a></p></details>
   </div>
 </section>
 </main>
 <footer class="wrap">
   <a class="brand" href="#main"><svg viewBox="0 0 50 42" width="42" height="36" aria-hidden="true"><g transform="translate(9 0)skewX(-12)"><rect width="35" height="26" x="5" y="2" rx="5" fill="#ffb631"/><rect width="36" height="28" y="11" x="0" rx="5" fill="#f14d26"/><path d="M14 18v14l12-7Z" fill="#fffdf3"/></g></svg>Flow Takes</a>
-  <div>Made by <a href="https://github.com/Veer376">Aryaveer</a> · <a href="https://github.com/Veer376/flow-takes/blob/main/LICENSE">Apache 2.0</a> · Independent of Google.</div>
+  <div>Made by <a href="https://github.com/Veer376">Aryaveer</a> · <a href="https://github.com/Veer376/flow-takes/blob/main/LICENSE">Apache 2.0 software</a> · <a href="media/fox/credits.txt">Film credits</a> · Independent of Google.</div>
   <a href="https://github.com/Veer376/flow-takes/issues/new/choose">Report an issue ↗</a>
 </footer>
 <span class="sr" role="status" id="notice"></span>

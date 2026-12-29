@@ -16,6 +16,12 @@ PREFIX = "/flow-takes/"
 BOARD = SITE / "example/takes.html"
 
 
+class PreviewServer(ThreadingHTTPServer):
+    # The browser opens several connections concurrently for fonts, scripts,
+    # illustrations and film assets. Avoid dropping them on small backlogs.
+    request_queue_size = 64
+
+
 class SiteHandler(BaseHTTPRequestHandler):
     """Match the prefix on GitHub Pages. Serve only regular files from the build."""
 
@@ -41,7 +47,7 @@ class WebsiteTests(unittest.TestCase):
     def setUpClass(cls):
         if not BOARD.is_file():
             raise RuntimeError("Run python3 scripts/build_site.py first")
-        server = ThreadingHTTPServer(("127.0.0.1", 0), SiteHandler)
+        server = PreviewServer(("127.0.0.1", 0), SiteHandler)
         cls.addClassCleanup(server.server_close)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -53,7 +59,7 @@ class WebsiteTests(unittest.TestCase):
         cls.browser = playwright.chromium.launch(channel="chrome", headless=True)
         cls.addClassCleanup(cls.browser.close)
 
-    def open_page(self, width, height, *, offline=False):
+    def open_page(self, width, height, *, offline=False, fragment=""):
         errors = []
         context = self.browser.new_context(viewport={"width": width, "height": height},
                                            offline=offline, reduced_motion="reduce", service_workers="block")
@@ -82,7 +88,7 @@ class WebsiteTests(unittest.TestCase):
                 window.copied = text;
             }
         }})""")
-        page.goto(BOARD.as_uri() if offline else self.url)
+        page.goto(BOARD.as_uri() if offline else self.url + fragment)
         return page
 
     def check_width(self, page):
@@ -120,6 +126,7 @@ class WebsiteTests(unittest.TestCase):
     def check_copy(self, page):
         prompt = page.locator("#prompt").text_content()
         self.assertIn("skills add Veer376/flow-takes", prompt)
+        self.assertIn(prompt, (SITE.parents[1] / "README.md").read_text(encoding="utf-8"))
         page.locator('.hero [data-copy="prompt"]').click()
         self.assertEqual(page.evaluate("window.copied"), prompt)
         page.evaluate("window.denyCopy = true")
@@ -148,6 +155,9 @@ class WebsiteTests(unittest.TestCase):
         page.evaluate("document.fonts.ready")
         self.assertTrue(page.evaluate("[...document.fonts].some(f => f.family === 'DM' && f.status === 'loaded')"))
         self.check_width(page)
+        expect(page.locator(".intro")).to_contain_text("Google Flow credits")
+        expect(page.locator(".intro")).to_contain_text("local Flow Agent API")
+        expect(page.locator("h1")).to_contain_text("Run Flow")
         pitch = page.locator(".pitch").bounding_box()
         demo = page.locator(".demo").bounding_box()
         axis, dimension = ("y", "height") if stacked else ("x", "width")
@@ -161,7 +171,7 @@ class WebsiteTests(unittest.TestCase):
             expect(item.locator("p")).to_be_visible()
             self.check_width(page)
             item.locator("summary").click()
-        page.evaluate("Promise.all([...document.images].map(i => i.decode()))")
+        page.evaluate("Promise.all([...document.images].filter(i => !i.closest('[hidden]')).map(i => i.decode()))")
         sample = page.locator('a[download][href$="island-mail.zip"]').evaluate("a => a.href")
         self.assertTrue(sample.startswith(self.url))
         reply = page.request.get(sample, max_redirects=0)
@@ -179,6 +189,79 @@ class WebsiteTests(unittest.TestCase):
 
     def test_phone(self):
         self.check_home(360, 800, stacked=True)
+
+    def test_fox_playback(self):
+        page = self.open_page(1440, 900)
+        page.locator("#film-start").scroll_into_view_if_needed()
+        media = [r.url for r in page.requests() if urlsplit(r.url).path.endswith((".mp4", ".m4a"))]
+        self.assertEqual(media, [], "The homepage should only load a poster before playback")
+
+        page.locator("#film-start").click()
+        film = page.locator("#film")
+        film.evaluate("v => v.textTracks[0].mode = 'showing'")
+        page.wait_for_function("""() => {
+            const v = document.querySelector('#film');
+            return v.currentTime > 0 && v.textTracks[0].cues?.length > 0;
+        }""")
+        self.assertEqual(film.evaluate("v => [v.videoWidth, v.videoHeight]"), [1920, 1080])
+        self.assertAlmostEqual(film.evaluate("v => v.duration"), 10, delta=0.1)
+        self.assertEqual(film.evaluate("v => v.textTracks[0].kind"), "captions")
+
+        page.locator("#fox-music").click()
+        expect(film).to_have_js_property("paused", True)
+        score = page.locator("#score")
+        page.wait_for_function("Number.isFinite(document.querySelector('#score').duration)")
+        self.assertAlmostEqual(score.evaluate("a => a.duration"), 10, delta=0.1)
+        expect(score).to_have_js_property("paused", True)
+        score.evaluate("a => { a.play(); }")
+        page.wait_for_function("document.querySelector('#score').currentTime > 0")
+        page.locator("#score-panel [data-next]").click()
+        expect(score).to_have_js_property("paused", True)
+        expect(film).to_be_visible()
+        expect(film).to_have_js_property("paused", True)
+
+    def test_fox_tabs_on_phone(self):
+        page = self.open_page(320, 720, fragment="#fox-layers")
+        page.evaluate("document.fonts.ready")
+        expect(page.locator("#fox-layers")).to_be_in_viewport()
+        expect(page.locator("#fox-layers")).to_have_attribute("aria-selected", "true")
+
+        def check_images(selector, count):
+            expect(page.locator(selector)).to_have_count(count)
+            page.wait_for_function("""selector => [...document.querySelectorAll(selector)]
+                .every(img => img.complete && img.naturalWidth > 0)""", arg=selector)
+
+        check_images(".layers img", 5)
+        layers = page.locator(".layers img")
+        self.check_width(page)
+        for key, count in (("Home", 1), ("ArrowRight", 2), ("End", 5)):
+            page.locator("#depth").press(key)
+            expect(page.locator("#depth-value")).to_contain_text(f"{count} / 5")
+            visible = layers.evaluate_all("imgs => imgs.map(img => getComputedStyle(img).opacity === '1')")
+            self.assertEqual(visible, [i < count for i in range(5)])
+
+        page.locator("#fox-layers").press("ArrowRight")
+        expect(page.locator("#fox-svg")).to_be_focused()
+        expect(page).to_have_url(self.url + "#fox-svg")
+        text = page.locator("#fox-lettering")
+        page.locator("#poster-title").fill("<g>Fox</g>")
+        expect(text).to_have_text("<g>Fox</g>")
+        expect(text.locator("*")).to_have_count(0)
+        page.locator("#poster-title").fill("W" * 18)
+        expect(text).to_have_text("W" * 18)
+        self.assertTrue(text.evaluate("""t => {
+            const box = t.getBBox();
+            return box.x >= 0 && box.x + box.width <= t.ownerSVGElement.viewBox.baseVal.width;
+        }"""))
+        self.check_width(page)
+
+        for tab in ("music", "film", "images"):
+            page.locator(f"#fox-{tab}").click()
+            expect(page.locator("#fox").get_by_role("tabpanel")).to_have_attribute("aria-labelledby", f"fox-{tab}")
+            self.check_width(page)
+            if tab == "music":
+                check_images("#score-panel img", 1)
+        check_images("#art-panel img", 2)
 
     def test_offline_board(self):
         self.assertFalse(any(SITE.rglob(".flow-takes")))

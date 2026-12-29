@@ -29,7 +29,7 @@ BANNER = """
     document.body.replaceChildren(hero);
     const pitch = hero.querySelector('.pitch');
     pitch.replaceChildren(title, hero.querySelector('h1'), hero.querySelector('.intro'));
-    pitch.querySelector('.intro').textContent = 'A Google Flow skill for Codex and Claude Code.';
+    pitch.querySelector('.intro').textContent = 'Use your Google Flow credits from Codex or Claude Code.';
     hero.querySelector('.under').remove();
 }
 """
@@ -64,7 +64,7 @@ def route_local(route):
 def load(page, path=""):
     page.goto(URL + path, wait_until="load")
     page.evaluate("() => document.fonts.ready")
-    page.evaluate("() => Promise.all([...document.images].map(i => i.decode()))")
+    page.evaluate("() => Promise.all([...document.images].filter(i => !i.closest('[hidden]')).map(i => i.decode()))")
 
 
 def cover(page, tmp):
@@ -197,7 +197,7 @@ def film(page, tmp):
     page.mouse.click(*anchor)
     assert page.locator("details").get_attribute("open") is not None
     page.locator("#pointer").evaluate("el => el.remove()")
-    page.evaluate("() => Promise.all([...document.images].map(i => i.decode()))")
+    page.evaluate("() => Promise.all([...document.images].filter(i => !i.closest('[hidden]')).map(i => i.decode()))")
     distance = page.locator("article").first.bounding_box()["y"] - 18
     for i in range(1, 25):
         page.evaluate("y => window.scrollTo(0, y)", distance * ease(i / 24))

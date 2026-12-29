@@ -17,8 +17,8 @@ RUNTIME = (
     "SKILL.md",
     "agents/openai.yaml",
     "assets/flight.svg", "assets/harbor.svg", "assets/icon.svg", "assets/island.svg", "assets/night.svg",
-    "references/browser.md", "references/local.md", "references/project.md", "references/setup.md",
-    "scripts/board.py", "scripts/exports.py", "scripts/local_flow.py", "scripts/project.py", "scripts/takes.py",
+    "references/local.md", "references/project.md", "references/setup.md",
+    "scripts/board.py", "scripts/exports.py", "scripts/local_flow.py", "scripts/project.py", "scripts/runtime.py", "scripts/takes.py",
 )
 
 

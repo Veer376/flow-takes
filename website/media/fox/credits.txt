@@ -1,0 +1,13 @@
+The Fox Who Stole the Moon
+A ten-second paper-craft film by Aryaveer.
+
+The character and landscape studies were made with Nano Banana 3.
+Flow separated the artwork into layers. Code animates the paper stage,
+the articulated fox and the lighting. The score is an excerpt of music
+created for the film with Flow Music (Lyria). The sound effects were
+synthesized separately.
+
+These are web previews. The interactive SVG example adapts the original
+study using the site's typeface and local images. Its title stays editable.
+The film, stills, artwork and audio in this directory are separate from
+the Apache 2.0 license for the software.

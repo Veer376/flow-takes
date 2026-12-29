@@ -10,7 +10,7 @@ python3 "$SKILL/scripts/takes.py" verify ./first-take
 python3 "$SKILL/scripts/takes.py" board ./first-take
 ```
 
-`status` lists the take numbers, states and paths. `show` includes the current prompt, local inputs and options. Keep that output private. `verify` rechecks file structures and SHA-256 hashes against the journal. A structural check cannot tell if dialogue, faces or motion match the brief. Inspect the result too.
+`status PROJECT` lists the take numbers, states and paths. With no project, `status` checks Flow Agent and the credit balance. `show` includes the current prompt, local inputs and options. Keep that output private. `verify` rechecks file structures and SHA-256 hashes against the journal. A structural check cannot tell if dialogue, faces or motion match the brief. Inspect the result too.
 
 ## Keep a version
 
@@ -27,8 +27,8 @@ The board is `launch/takes.html`. Open it locally. Each shot keeps its own folde
 | State | Action |
 | --- | --- |
 | planned | Check the full request. Nothing was submitted by the tool. |
-| started | It may have been charged. Look for the result in the correct Flow project. For a local job with an ID use `resume`. |
-| ready | The local server returned a result. Try `resume` to recover by ID or `save` with the completed download. |
+| started | It may have been charged. Look for the result in the correct Flow project. Use `resume` for a job with an ID. |
+| ready | The local server returned a result. Try `resume` to recover by download path or ID or `save` with the completed download. |
 | saved | Use the files or upload label. Run `verify` for a new integrity check. |
 | failed / abandoned | Establish whether a charge occurred. Start another take only if the person wants another attempt. |
 

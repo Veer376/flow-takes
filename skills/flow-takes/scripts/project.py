@@ -45,7 +45,7 @@ def _fingerprints(spec):
 
 
 class Project:
-    """Transactions are short. No browser action or network call holds the database open."""
+    """Transactions are short. No external action holds the database open."""
 
     def __init__(self, root, create=False):
         path = Path(root).expanduser().absolute()
@@ -140,12 +140,16 @@ class Project:
             self._put(conn, current)
         return current
 
-    def start(self, row, via, credits, maximum, *, destination=None, settings=None):
+    def start(self, row, via, credits, maximum, *, destination=None, settings=None, unquoted=False):
         if row["spec"]["via"] != via:
             raise ValueError(f"This take uses {row['spec']['via']}. Check status.")
-        if credits < 0 or maximum < 0 or credits > maximum:
-            raise ValueError("The quoted cost exceeds the approved limit or is invalid.")
         receipt = {}
+        if unquoted:
+            if via != "local" or credits is not None or maximum is not None:
+                raise ValueError("Unquoted approval is only for a single uncapped Flow Agent request.")
+            receipt["unquoted"] = True
+        elif type(credits) is not int or type(maximum) is not int or credits < 0 or credits > maximum:
+            raise ValueError("The quoted cost exceeds the approved limit or is invalid.")
         for key, value in (("destination", destination), ("settings", settings)):
             if value is None:
                 continue
@@ -171,8 +175,11 @@ class Project:
             raise ValueError("This take is not awaiting a download. Check status.")
         if kind == "upload":
             raise ValueError("Use finish-upload to record an uploaded asset.")
-        if not paths or (kind not in ("music", "layers") and len(paths) != 1):
-            raise ValueError("Save one file per take, or several PNG layers or music variations.")
+        batch = row["spec"].get("options", {}).get("count", 1)
+        if row.get("outputs") and len(paths) != row["outputs"]:
+            raise ValueError("Save every output from this response together.")
+        if not paths or (not row.get("outputs") and kind not in ("music", "layers") and len(paths) > batch):
+            raise ValueError("Check the number of files for this take.")
         dest = self.directory(row)
         _folder(dest.parent)
         # Validated copies and journal updates are separate from the user's source files.
@@ -191,7 +198,7 @@ class Project:
                     raise ValueError("The download changed while being copied. Finish downloading first.")
                 meta = inspect_media(temp, kind)
                 stem = f"layer-{i:02d}" if kind == "layers" else row["name"]
-                if kind == "music" and len(paths) > 1:
+                if kind != "layers" and len(paths) > 1:
                     stem += f"-{i:02d}"
                 filename = stem + meta["ext"]
                 temp.rename(staging / filename)

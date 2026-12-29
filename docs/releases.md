@@ -1,12 +1,12 @@
 # Maintaining releases
 
-Keep the setup prompt in the README and website identical. Review [Flow help](https://support.google.com/flow/), [credit guidance](https://support.google.com/flow/answer/16526234?hl=en) and [Browser Sense releases](https://github.com/Veer376/browser-sense/releases) when a new feature or interface change lands. Confirm the labels in the selected account when permitted. Date any live verification and record exactly which operations and settings it covered. Keep untested claims explicit.
+Keep the setup prompt in the README and website identical. Review [Flow help](https://support.google.com/flow/), [credit guidance](https://support.google.com/flow/answer/16526234?hl=en) and [Flow Agent changes](https://github.com/Veer376/flow-agent/tree/flow-takes) when a new feature or server contract lands. Test the exact runtime commit, then update the pin in `scripts/runtime.py` inside the skill. Date any live verification and record exactly which operations and settings it covered. Keep untested claims explicit.
 
 ## Before tagging
 
 1. Update `VERSION` in `skills/flow-takes/scripts/takes.py`, the version in `.claude-plugin/plugin.json` and the release notes in `CHANGELOG.md`. Include upgrade steps for changes to existing projects.
 2. Run [the checks](../CONTRIBUTING.md). Validate the Claude Code plugin with `claude plugin validate . --profile directory`. Verify that a single skill is discovered with `npx -y skills add . --list --no-telemetry`.
-3. Install into an empty test workspace. Run the offline demo and review both versions of the second shot. Interrupt a download in the test harness and check the request count. Test existing projects after any journal changes.
+3. Install into an empty test workspace. Run `setup` with a fresh `FLOW_TAKES_HOME`, check `doctor`, start `serve` with a test project and verify the extension and local API. Run the offline demo and review both versions of the second shot. Interrupt a download in the test harness and check the request count. Test existing projects after any journal changes.
 4. For a live smoke test, get permission for the chosen account, project, uploads and cost. Check the actual quote. If a check is unavailable, record it as unverified and stop before submission. Never commit the resulting journal or personal media.
 5. Merge only reviewed material. Wait for the matrix and Pages deployment on the release commit. Check mobile, keyboard, clipboard fallback, FAQ, demo film and offline example on the deployed site.
 

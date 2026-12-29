@@ -1,7 +1,7 @@
 interface:
   display_name: "Flow Takes"
-  short_description: "Make Google Flow assets and compare local takes"
-  default_prompt: "Use $flow-takes to plan three shots from my product photo and show me the cost before generation."
+  short_description: "Generate media via Flow Agent with your Google Flow credits"
+  default_prompt: "Use $flow-takes to check my Flow credits, then plan a Nano Banana 3 image of a fox in a paper forest."
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
   brand_color: "#E24925"

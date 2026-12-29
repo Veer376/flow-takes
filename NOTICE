@@ -9,8 +9,8 @@ under the SIL Open Font License 1.1. The website includes its license
 at media/OFL.txt. The release skill ZIP does not include font files.
 
 This independent project is not affiliated with Google, Microsoft, Anthropic,
-OpenAI or Vercel. The browser workflow uses Browser Sense, installed separately.
-The optional client works with a separately supplied local Flow-compatible
-server. No server, third-party browser extension or service credential ships
-in this repository. The license for this software does not grant rights to
-any third-party service or media.
+OpenAI or Vercel. Live creation uses the separately installed Flow Agent server
+and Chrome extension. The skill archive contains the client and installer.
+No server, extension or service credential ships in the skill archive.
+The license for this software does not grant rights to any third-party
+service or media.

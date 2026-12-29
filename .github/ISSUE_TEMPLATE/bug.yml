@@ -10,7 +10,7 @@ body:
     id: version
     attributes:
       label: Version, system and agent
-      placeholder: "0.1.0, macOS, Python 3.13, Codex"
+      placeholder: "0.2.0, macOS, Python 3.13, Codex"
     validations:
       required: true
   - type: dropdown
@@ -20,11 +20,11 @@ body:
       options:
         - Install or update
         - Offline demo, import or review
-        - Sign-in or browser pairing
-        - Flow or Flow Music controls changed
+        - Flow Agent extension or sign-in
+        - Image, video, music, SVG or layers
         - Quote or submission
         - Download or recovery
-        - Optional local server
+        - Flow Agent API or credit balance
         - Website
     validations:
       required: true

@@ -1,55 +1,61 @@
 # Set up Flow Takes
 
-These steps are for the agent. Show one short instruction when the person needs to act. Skip checks already completed in this session.
+`$SKILL` is the folder containing `SKILL.md`. Use the path reported by the installer. On Windows use PowerShell and `python` when needed. Give the person only the step they need to perform at that moment.
 
-## 1. Check the local tools
-
-Use Python 3.10 or newer. Set `$SKILL` to the folder containing Flow Takes’ `SKILL.md` or substitute its absolute path throughout. In PowerShell use `$SKILL = "$HOME/.agents/skills/flow-takes"` and `python` if needed.
+## Check first
 
 ```sh
 SKILL="$HOME/.agents/skills/flow-takes"
 python3 "$SKILL/scripts/takes.py" doctor
 ```
 
-For a local first run, use a fresh folder in the workspace.
+For a demo only, use `demo --out ./first-take` in a fresh folder and open the returned board. The demo, file checks, imports and planning work offline with Python 3.10+. Stop here for those tasks.
+
+For generation, first check `python3 "$SKILL/scripts/takes.py" status`. It reads the local service and credit balance. If the person already operates a compatible, trusted Flow Agent with the intended project and one connected account, reuse it. Check their permission before replacing or stopping any existing service.
+
+## Install the runtime
+
+On a fresh machine use Git and [uv](https://docs.astral.sh/uv/getting-started/installation/). The following explicit command installs the [Flow Agent runtime](https://github.com/Veer376/flow-agent/tree/flow-takes) at the commit pinned by this skill. It downloads the source and installs locked dependencies in a dedicated environment. It leaves system Python, login items and existing extensions alone.
 
 ```sh
-python3 "$SKILL/scripts/takes.py" demo --out ./first-take
-python3 "$SKILL/scripts/takes.py" status ./first-take
+python3 "$SKILL/scripts/takes.py" setup
 ```
 
-Link the board path returned by `demo`.
+The default directory is `~/.local/share/flow-takes`. Set `FLOW_TAKES_HOME` to another absolute, private folder before setup to change it. Use the same folder for every command. If port 8001 is already used, set `FLOW_TAKES_PORT` to an available local port from 1024 to 65535 before the first `setup`. The connector and client remember it. `doctor` reports the port.
 
-> Open the local board to compare the two versions of shot 02. These are bundled illustrations. Nothing went to Google and no credits were used.
+## Connect one account
 
-Stop here for a demo. If they already have a compatible local service and explicitly want it, follow [Local service](local.md).
-
-## 2. Prepare Chrome for a live task
-
-Use [Browser Sense](https://github.com/Veer376/browser-sense) with Chrome and Node.js 20 or newer. If already installed, check it first.
+1. In Chrome, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select the exact `extension` folder printed by setup. It ends in `runtime/flow-extension`. Use a dedicated profile with the intended account. Only that profile should have this connector enabled.
+2. Have the person sign in to [Google Flow](https://flow.google.com/) and open the project they want to use. The project UUID is the hyphenated identifier in the project URL. For music, also sign in to [Flow Music](https://www.flowmusic.app/) in that profile. Never collect passwords, browser credentials or one-time codes.
+3. Replace `PROJECT_UUID` with that identifier and run the server in a persistent terminal. It stays in the foreground. Keep Chrome open.
 
 ```sh
-python3 "$HOME/.agents/skills/browser-sense/scripts/pw.py" doctor --json
+python3 "$SKILL/scripts/takes.py" serve --project-id PROJECT_UUID
 ```
 
-Use its actual path if different. If `setupDone` is true, skip installation. Use the command in `callItAs` in place of `pw` throughout, especially if another program owns that name. Check Google sign-in separately.
-
-If Browser Sense is missing, explain the installation first. Browser Sense installs Microsoft’s Playwright CLI, a command launcher and media helpers in the user’s folders. Use the current agent’s ID after `-a`, such as `codex`, `claude-code` or `antigravity`. Respect the host’s installation and browser permissions. The skills installer has anonymous telemetry. Set `DISABLE_TELEMETRY=1` to opt out before installing.
+In another terminal with the same skill path, check readiness.
 
 ```sh
-npx -y skills add Veer376/browser-sense -g -y -a codex
-python3 "$HOME/.agents/skills/browser-sense/scripts/pw.py" setup
+python3 "$SKILL/scripts/takes.py" status
 ```
 
-Use the path the installer reports if it differs. For an incomplete installation, rerun the setup command alone. Repeat the doctor check. If Chrome or Node is missing, get permission before installing it.
+Continue with [generation](local.md) when `ready` is true and the chosen account and project match. Setup never authorizes an upload or a generation.
 
-## 3. Choose the browser
+## Diagnose the first failed check
 
-Reuse an authorized pairing when `browserMode` is `existing` and `extensionToken` is `configured`. Otherwise offer the choice once.
+| Observation | Action |
+| --- | --- |
+| Server unreachable | Start the installed runtime. If the port reported by `doctor` is occupied, identify the existing service before continuing. |
+| Extension disconnected | Check Chrome, the exact unpacked folder and the extension's connection. Reload after a runtime update. |
+| Session unavailable | Sign in to the intended Flow account and check again. Resolve any challenge yourself. |
+| More than one client | Disconnect the other profiles. Never guess which account to charge. |
+| Unauthorized or balance unavailable | Check the runtime and its matching local key. An unknown balance is not zero. |
+| Operation missing | Check the installed pin. Older Flow Agent builds can lack music, layers or SVG. |
 
-> Which Chrome should I use for Flow? A separate window starts signed out. Connecting your own Chrome lets me work where you’re signed in. The extension could read sign-in cookies across that whole profile. A dedicated Chrome profile limits access.
+The launcher binds to loopback, by default `127.0.0.1:8001`. Setup pairs the unpacked extension to this installation. Keep its `pairing.json` private. The managed client verifies the local listener and reads `server.key` automatically. For an existing compatible server, set `FLOW_TAKES_URL` to its loopback origin and, if protected, `FLOW_TAKES_KEY` to its local server key via the environment. Keep credentials out of prompts and command history.
 
-- **Separate window.** Use `pw open --headed` with the service URL. If Chrome is already paired, set `PW_BROWSER_MODE=standalone` for every command in a fresh session. A temporary session forgets sign-in when closed. If Google refuses sign-in, stop and offer the paired option.
-- **Their own Chrome.** Only with consent, follow [Browser Sense pairing](https://github.com/Veer376/browser-sense/blob/main/skills/browser-sense/references/logins.md). Run `pw pair --install`. The person installs Microsoft’s Playwright Extension and copies its pairing token locally. While waiting, the command checks the clipboard. Never ask for the token in chat. `pw unpair` removes the pairing for every task.
+## Update or disconnect
 
-Continue with [the browser workflow](browser.md). Setup alone never authorizes a file upload or generation.
+Stop the foreground service with Ctrl+C before switching projects or updating. Update the skill using its installer, run `setup` again and reload the extension in Chrome. Run `serve` with the selected project again and check `status`. If setup detects a modified runtime, preserve the changes before updating.
+
+To disconnect, stop the server and disable or remove the extension. Removing the agent skill leaves the runtime, generated files and projects on disk. Preserve any needed exports before removing those separately.
