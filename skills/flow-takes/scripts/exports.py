@@ -401,8 +401,12 @@ def inspect_media(path: Path, kind: str) -> dict:
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     flags |= getattr(os, "O_NONBLOCK", 0)
     with os.fdopen(os.open(path, flags), "rb") as file:
-        stamp = _stamp(os.fstat(file.fileno()))
-        _check(stamp == _stamp(info), "The export changed before inspection.")
+        path_stamp = _stamp(info)
+        handle_stamp = _stamp(os.fstat(file.fileno()))
+        # Windows can report birth time for lstat and change time for fstat
+        # (CPython issue 157671). Compare identity, size and mtime across both.
+        # Compare each ctime with its own original value after reading.
+        _check(handle_stamp[:-1] == path_stamp[:-1], "The export changed before inspection.")
         try:
             ext, details = _detect(file, info.st_size)
         except (ET.ParseError, zlib.error, struct.error, IndexError) as exc:
@@ -412,8 +416,8 @@ def inspect_media(path: Path, kind: str) -> dict:
         digest = hashlib.sha256()
         for block in iter(lambda: file.read(1024 * 1024), b""):
             digest.update(block)
-        _check(file.tell() == info.st_size and stamp == _stamp(os.fstat(file.fileno()))
-               and stamp == _stamp(path.lstat()), "The export changed during inspection.")
+        _check(file.tell() == info.st_size and handle_stamp == _stamp(os.fstat(file.fileno()))
+               and path_stamp == _stamp(path.lstat()), "The export changed during inspection.")
     return {"ext": ext, "mime": _MIME[ext], "size": info.st_size, "sha256": digest.hexdigest(), **details}
 
 

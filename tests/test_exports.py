@@ -12,6 +12,7 @@ import unittest
 import wave
 import zlib
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills" / "flow-takes" / "scripts"))
@@ -204,6 +205,25 @@ class ExportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             exports.inspect_media(link, "image")
         self.assertNotIn(link.name, exports.baseline(self.root))
+
+    def test_independent_ctimes_must_each_be_stable(self):
+        path = self.make(SAMPLES[".png"])
+        info = path.lstat()
+
+        def stat_at(offset):
+            return SimpleNamespace(st_dev=info.st_dev, st_ino=info.st_ino, st_size=info.st_size,
+                                   st_mtime_ns=info.st_mtime_ns, st_ctime_ns=info.st_ctime_ns + offset)
+
+        with patch.object(exports.os, "fstat", side_effect=[stat_at(1), stat_at(1)]):
+            self.assertEqual(exports.inspect_media(path, "image")["ext"], ".png")
+        with patch.object(exports.os, "fstat", side_effect=[stat_at(1), stat_at(2)]):
+            with self.assertRaisesRegex(ValueError, "changed during"):
+                exports.inspect_media(path, "image")
+        changed = stat_at(0)
+        changed.st_ino += 1
+        with patch.object(exports.os, "fstat", return_value=changed):
+            with self.assertRaisesRegex(ValueError, "changed before"):
+                exports.inspect_media(path, "image")
 
     def test_changing_export_does_not_produce_receipt(self):
         path = self.make(SAMPLES[".png"])
