@@ -2,6 +2,12 @@
 
 Report a vulnerability [privately on GitHub](https://github.com/Veer376/flow-takes/security/advisories/new). Include a small reproduction with dummy data, platform and version. Keep cookies, passwords, keys, signed URLs, account identifiers, private media and project journals out of reports.
 
+## Upgrading from the first preview
+
+The [December 29 registry report](https://skills.sh/veer376/flow-takes/flow-takes/security/snyk) at 17:07 UTC assessed the 0.1.0 setup. It flagged the separate browser tool, clipboard pairing and access to page content. That setup was removed in [the API release](https://github.com/Veer376/flow-takes/commit/2a8443bdae037d574e9bf3f680d0ecafd0496cf8). Review the installed version with `takes.py doctor` and compare its permissions with the current code. Registry pages can lag behind GitHub.
+
+If you paired a general-purpose browser tool solely for 0.1.0, revoke that pairing and disable its extension. Flow Takes never needs a clipboard token. Version 0.2.0 uses its own paired connector and a foreground service. It still requires access to your signed-in Flow tabs. Review those permissions and the pinned source before enabling it.
+
 ## What connects to what
 
 - **Local work.** The demo, file checks, import, planning and board creation use Python's standard library. They do not contact Google. The public example website serves static files and has no upload handler or analytics script.

@@ -82,6 +82,12 @@ class RuntimeTests(unittest.TestCase):
             self.launches.append(env)
         return subprocess.CompletedProcess(args, 0, stdout=b"")
 
+    def test_explicit_home_works_without_a_user_profile(self):
+        with patch.object(Path, "home", side_effect=RuntimeError("No profile")):
+            self.assertEqual(runtime.installation()["home"], str(self.home))
+            self.assertIsNone(runtime.managed_connection())
+            self.assertEqual(runtime.managed_key(), "")
+
     def test_pin_upgrade_and_failed_sync(self):
         self.assertFalse(runtime.installation()["installed"])
         self.assertFalse(self.home.exists())

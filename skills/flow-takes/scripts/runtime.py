@@ -26,7 +26,8 @@ def _real_directory(path):
 
 
 def _home():
-    home = Path(os.environ.get("FLOW_TAKES_HOME", Path.home() / ".local/share/flow-takes")).expanduser()
+    configured = os.environ.get("FLOW_TAKES_HOME")
+    home = Path(configured).expanduser() if configured is not None else Path.home() / ".local/share/flow-takes"
     if not home.is_absolute() or str(home).startswith(("//", "\\\\")):
         raise ValueError("FLOW_TAKES_HOME must be an absolute local path.")
     if _real_directory(home) and os.name != "nt":
