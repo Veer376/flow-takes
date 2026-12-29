@@ -198,3 +198,57 @@ footer .brand{font-size:22px}footer svg{width:34px}
 }
 
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Setup guide and the standalone film page */
+.walk,.case-study{overflow-wrap:anywhere}
+.welcome,.station{display:grid;grid-template-columns: .9fr 1.1fr;gap:clamp(40px,8vw,120px);padding-block:clamp(50px,6vw,90px);align-items:center}
+.welcome .intro{max-width:46ch}
+.welcome .sub{display:inline-block;text-decoration:underline;margin-top:14px;white-space:normal}
+.postcards{display:block;position:relative;aspect-ratio:1.55;isolation:isolate;margin:0 4%}
+.postcards figure{position:absolute;width:67%;margin:0;background:white;padding:2%;box-shadow:0 8px 22px #20282822;transform:rotate(-8deg);border-radius:8px;transition:transform .2s}
+.postcards img{border-radius:4px}
+.postcards figcaption{font:700 clamp(10px,1vw,14px) var(--mono);padding-top:3%;text-transform:uppercase;letter-spacing:.07em;color:var(--dark)}
+.postcards figure+figure{bottom:0;right:0;transform:rotate(7deg)}
+.postcards:hover figure:first-child{transform:rotate(-12deg) translate(-2%,-5%)}
+.postcards:hover figure+figure{transform:rotate(11deg) translate(2%,5%)}
+.station{border-top:1px solid var(--line);align-items:start}
+.station>div{min-width:0}
+.station h2{margin:16px 0 20px;font-size:clamp(36px,4vw,60px);letter-spacing:-.062em}
+.station .label{color:#935122}
+.station p+p,.station .button{margin-top:18px}
+.station .button{width:fit-content}
+.station .console{color:var(--paper);background:var(--dark)}
+.station .console p{font-size:15px;color:#ccddd8}
+.station .console a:hover{color:var(--yellow)}
+.station .console pre{border-block:1px solid #436166;color:white;padding-block:17px;margin:16px 0}
+.station .console :focus-visible{outline-color:var(--yellow)}
+.choice .switch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.choice .switch a{display:block;border-radius:25px;padding:10px 17px;border:1px solid #a7ada8;scroll-margin-top:110px}
+.choice .switch a[aria-current]{background:var(--yellow);color:var(--dark);border-color:var(--yellow)}
+.choice .fine{margin-top:15px}
+.choice [data-agent]+[data-agent]{margin-top:15px}
+.connection ol{font-size:16px;padding-left:23px;margin:20px 0}
+.connection li{padding-left:5px;margin-top:11px}
+.connection li::marker{font-weight:700;color:#943f1c}
+.case-study>.showcase{padding-block:clamp(30px,4.2vw,78px)}
+.case-study .station{padding-block:clamp(40px,5vw,80px)}
+@media(max-width:970px){
+  .station{grid-template-columns:1fr;gap:23px}
+  .welcome{grid-template-columns:1.1fr .9fr;gap:28px}
+  .welcome h1{font-size:clamp(50px,8vw,74px)}
+  .station p{max-width:65ch}
+}
+@media(max-width:680px){
+  .welcome{grid-template-columns:1fr;gap:27px;padding-block:35px}
+  .welcome h1{font-size:clamp(48px,12vw,68px);margin-block:15px}
+  .welcome h1 br{display:none}
+  .postcards{width:min(76%,340px);margin:0 auto}
+  .station{padding-block:36px}
+  .station h2{font-size:37px;margin:10px 0 16px}
+  .station p:not(.label,.fine){font-size:16px}
+  .choice .switch a,.choice .switch a:first-child,.choice .switch a:nth-child(3){display:block;padding:10px clamp(7px,2.7vw,17px);font-size:clamp(12px,3.7vw,15px)}
+}
+.paths a{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:19px 0;border-bottom:1px solid #526969;text-decoration:none}
+.paths b{font-size:clamp(18px,1.6vw,25px);letter-spacing:-.035em}
+.paths span{font-size:clamp(13px,1.1vw,16px);color:var(--yellow);text-align:right}
+.paths a:hover{color:var(--yellow)}

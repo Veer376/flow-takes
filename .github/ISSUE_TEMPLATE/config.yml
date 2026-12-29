@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/Veer376/flow-takes/security/advisories/new
     about: Report a potential vulnerability privately.
   - name: Start here
-    url: https://veer376.github.io/flow-takes/#install
-    about: Try the free offline example.
+    url: https://veer376.github.io/flow-takes/start/
+    about: Install for Codex or Claude Code and try the offline example.

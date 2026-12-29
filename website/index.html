@@ -20,6 +20,8 @@
 <link rel="preload" as="font" href="media/dm-sans.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
+<script src="copy.js" defer></script>
+<script src="fox.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the demo</a>
@@ -39,10 +41,10 @@
     <h1>Run Flow<br>from code<span>.</span></h1>
     <p class="intro">Use your Google Flow credits from Codex or Claude Code. Your agent calls the local Flow Agent API to create images, video and music.</p>
     <div class="actions">
-      <a href="#install" class="button" data-copy="prompt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy install prompt</span></a>
+      <a href="start/" class="button">Get started <span aria-hidden="true">→</span></a>
       <a href="#fox" class="sub">Watch the fox <span aria-hidden="true">↓</span></a>
     </div>
-    <p class="fine">Free skill. Live generation uses your Flow account.</p>
+    <p class="fine">Free skill. Try the first project offline.</p>
   </div>
   <div class="demo">
     <div class="viewer">
@@ -202,22 +204,20 @@
   </div>
   <div class="samplelinks"><a href="example/takes.html">Open the actual review board ↗</a>
     <a href="media/island-mail.zip" download>Download the sample ↓</a>
-    <a href="media/flow-takes.mp4">Watch the demo ▷</a></div>
+    <a href="media/flow-takes.mp4">Watch the demo ▷</a>
+    <a href="fox/">How the fox film was made ↗</a></div>
   <p class="fine">Island mail uses original illustrations bundled with the skill. The demo switches between saved files. It makes no calls to Google.</p>
 </section>
 
 <section id="install" class="wide">
   <div class="wrap install">
-    <div><p class="label">02 / Install</p><h2>Paste this into <br>your agent.</h2>
-    <p>Your agent checks for Flow Agent on your computer. For a fresh install, it sets up the server and shows you which extension folder to load in Chrome.</p>
-    <p class="need">The skill needs Python 3.10+. This installer uses Node.js. A new runtime also needs Git, uv, Chrome and an eligible Google Flow account.</p></div>
-    <div class="console">
-      <div class="bar"><span>Install &amp; check Flow</span><button data-copy="prompt" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div>
-      <pre id="prompt">Install Flow Takes and check my local Flow Agent connection.
-npx -y skills add Veer376/flow-takes -g -y --skill flow-takes
-Follow references/setup.md. Reuse my existing runtime if compatible.
-Stop before uploading files, generating media or spending credits.</pre>
-      <a href="https://github.com/Veer376/flow-takes#installation">Other install options ↗</a>
+    <div><p class="label">02 / Install</p><h2>Choose your agent.</h2>
+    <p>Try a three-shot project offline, then connect Flow Agent when you’re ready to use Google Flow credits.</p>
+    <p class="need">The skill needs Python 3.10+. A new runtime also needs Git, uv, Chrome and an eligible Google Flow account.</p></div>
+    <div class="paths">
+      <a href="start/#codex"><b>Codex</b><span>Built-in installer →</span></a>
+      <a href="start/#claude-code"><b>Claude Code</b><span>Plugin command →</span></a>
+      <a href="start/#terminal"><b>Terminal</b><span>Skills CLI or ZIP →</span></a>
     </div>
   </div>
 </section>
@@ -239,7 +239,7 @@ Stop before uploading files, generating media or spending credits.</pre>
     <details><summary>Where do my files go?</summary><p>Google receives the prompts and files you submit. Your agent provider may receive the content the agent sees. Flow Agent stores downloads locally. The skill saves checked versions and a private journal in your project. This website never receives them.</p></details>
     <details><summary>Already running Flow Agent?</summary><p>Run <code>takes.py status</code> from the skill’s scripts folder. Keep your trusted installation if it supports the operations you need. Older releases can lack layers, SVG or Flow Music. <a href="https://github.com/Veer376/flow-takes/blob/main/skills/flow-takes/references/setup.md">Check setup</a>.</p></details>
     <details><summary>What are the limits of this preview?</summary><p>Flow Agent is an independent integration. Model availability, account permissions and service behavior can change. Use it where permitted. The offline demo uses bundled illustrations. The fox film predates this release. We tested the API with simulated Google responses. <a href="https://github.com/Veer376/flow-takes#verification">See what we tested</a>.</p></details>
-    <details><summary>How do I update or remove it?</summary><p>For a global install, run <code>npx skills update flow-takes -g</code>, stop the managed runtime, rerun <code>setup</code> and reload its extension. To remove it, stop the server, remove the extension and run <code>npx skills remove flow-takes -g</code>. Your projects and runtime files stay on disk. <a href="https://github.com/Veer376/flow-takes/releases">Release notes ↗</a></p></details>
+    <details><summary>How do I update or remove it?</summary><p>For a global skills CLI install, run <code>npx skills update flow-takes -g</code>, stop the managed runtime, rerun <code>setup</code> and reload its extension. For other installers, see the <a href="https://github.com/Veer376/flow-takes#stay-up-to-date">update guide</a>. To remove the CLI install, stop the server, remove the extension and run <code>npx skills remove flow-takes -g</code>. Your projects and runtime files stay on disk. <a href="https://github.com/Veer376/flow-takes/releases">Release notes ↗</a></p></details>
   </div>
 </section>
 </main>

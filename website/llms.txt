@@ -2,12 +2,14 @@
 
 > Create images, video, music, layers and SVGs programmatically through Flow Agent using the signed-in account’s Google Flow credits.
 
+- [Codex installer and offline project](https://veer376.github.io/flow-takes/start/#codex)
+- [Claude Code plugin and offline project](https://veer376.github.io/flow-takes/start/#claude-code)
 - [Installation and limits](https://github.com/Veer376/flow-takes#installation)
 - [Skill instructions](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/SKILL.md)
 - [Setup](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/references/setup.md)
 - [Project commands and recovery](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/references/project.md)
 - [Flow Agent API generation](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/references/local.md)
-- [The Fox Who Stole the Moon, a film with interactive artwork, layers, SVG and music](https://veer376.github.io/flow-takes/#fox)
+- [The Fox Who Stole the Moon, a film with interactive artwork, layers, SVG and music](https://veer376.github.io/flow-takes/fox/)
 - [Example board](https://veer376.github.io/flow-takes/example/takes.html)
 - [Permissions and privacy](https://github.com/Veer376/flow-takes/blob/main/SECURITY.md)
 - [Latest release](https://github.com/Veer376/flow-takes/releases/latest)

@@ -31,6 +31,8 @@ class SiteHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = unquote(urlsplit(self.path).path)
         file = (SITE / (path.removeprefix(PREFIX) or "index.html")).resolve()
+        if file.is_dir():
+            file = file / "index.html"
         if not path.startswith(PREFIX) or SITE not in file.parents or not file.is_file():
             self.send_error(404)
             return
@@ -124,14 +126,63 @@ class WebsiteTests(unittest.TestCase):
         self.assertEqual(shots.locator("img").evaluate_all("imgs => imgs.map(i => i.src)"), initial)
 
     def check_copy(self, page):
-        prompt = page.locator("#prompt").text_content()
-        self.assertIn("skills add Veer376/flow-takes", prompt)
-        self.assertIn(prompt, (SITE.parents[1] / "README.md").read_text(encoding="utf-8"))
-        page.locator('.hero [data-copy="prompt"]').click()
-        self.assertEqual(page.evaluate("window.copied"), prompt)
+        text = page.locator("#ex0").text_content()
+        page.locator('[data-copy="ex0"]').click()
+        self.assertEqual(page.evaluate("window.copied"), text)
         page.evaluate("window.denyCopy = true")
-        page.locator('#install [data-copy="prompt"]').click()
-        self.assertEqual(page.evaluate("window.getSelection().toString()"), prompt)
+        page.locator('[data-copy="ex1"]').click()
+        self.assertEqual(page.evaluate("window.getSelection().toString()"), page.locator("#ex1").text_content())
+        expect(page.locator('.hero .button')).to_have_attribute('href', 'start/')
+        for slug in ('codex', 'claude-code', 'terminal'):
+            expect(page.locator(f'#install a[href="start/#{slug}"]')).to_be_visible()
+
+    def test_install_routes(self):
+        doc = (SITE.parents[1] / "README.md").read_text(encoding="utf-8")
+        for width, first in [(1440, "codex"), (320, "claude-code"), (600, "terminal")]:
+            with self.subTest(width=width, first=first):
+                page = self.open_page(width, 860, fragment="start/#" + first)
+                expect(page.locator(f"#{first}")).to_have_attribute("aria-current", "location")
+                for slug in ("codex", "claude-code", "terminal"):
+                    page.locator(f"#{slug}").click()
+                    pane = page.locator(f'[data-agent="{slug}"]')
+                    expect(pane).to_be_visible()
+                    expect(page.locator("[data-agent]:visible")).to_have_count(1)
+                    pane.locator(".copy").click()
+                    command = pane.locator("pre").text_content()
+                    self.assertEqual(command, page.evaluate("window.copied"))
+                    if slug == "terminal":
+                        self.assertEqual(command, "npx skills add Veer376/flow-takes -g --skill flow-takes")
+                    else:
+                        self.assertIn(command, doc)
+                    self.check_width(page)
+                page.go_back()
+                expect(page.locator('[data-agent="claude-code"]')).to_be_visible()
+                page.locator('[data-copy="try-example"]').click()
+                example = page.evaluate('window.copied')
+                self.assertIn(example, doc)
+                self.assertIn("offline", example)
+                page.evaluate('window.denyCopy = true')
+                page.locator('[data-copy="connect"]').click()
+                self.assertIn("Stop before uploading", page.evaluate("window.getSelection().toString()"))
+                page.locator(".postcards").click()
+                self.check_board(page)
+
+    def test_film_share_and_install(self):
+        for width in (360, 1340):
+            page = self.open_page(width, 800, fragment="fox/")
+            expect(page.locator('meta[property="og:image"]')).to_have_attribute(
+                "content", "https://veer376.github.io/flow-takes/media/fox/leap.webp")
+            expect(page.locator("#film-start")).to_be_visible()
+            page.locator("#fox-layers").click()
+            expect(page.locator(".layers img")).to_have_count(5)
+            page.locator("#depth").press("ArrowLeft")
+            expect(page.locator("#depth-value")).to_contain_text("4 / 5")
+            self.check_width(page)
+            page.locator('[data-copy="scene-brief"]').click()
+            self.assertIn("without generating", page.evaluate("window.copied"))
+            page.locator(".case-study .button").click()
+            expect(page).to_have_url(self.url + "start/")
+            expect(page.locator("#cmd-codex")).to_be_visible()
 
     def check_board(self, page):
         expect(page.locator("article")).to_have_count(3)
@@ -171,6 +222,10 @@ class WebsiteTests(unittest.TestCase):
             expect(item.locator("p")).to_be_visible()
             self.check_width(page)
             item.locator("summary").click()
+        # The guide illustrations load lazily outside the initial phone viewport.
+        page.locator(".papers").scroll_into_view_if_needed()
+        page.wait_for_function("""[...document.images].filter(i => !i.closest('[hidden]'))
+            .every(i => i.complete && i.naturalWidth > 0)""")
         page.evaluate("Promise.all([...document.images].filter(i => !i.closest('[hidden]')).map(i => i.decode()))")
         sample = page.locator('a[download][href$="island-mail.zip"]').evaluate("a => a.href")
         self.assertTrue(sample.startswith(self.url))

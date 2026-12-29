@@ -1,0 +1,90 @@
+<main id="main" class="walk wrap">
+  <section class="welcome">
+    <div>
+      <p class="label"><i></i> Setup · Free preview</p>
+      <h1>Make your<br> first take<span>.</span></h1>
+      <p class="intro">Start with a three-shot project on your computer. Once you can compare two takes, connect Flow Agent to create your own with Google Flow credits.</p>
+      <a class="sub" href="../example/takes.html">Preview the board without installing ↗</a>
+    </div>
+    <a class="postcards" href="../example/takes.html">
+      <figure><img src="../media/flight.svg" width="1200" height="800" alt="A mail plane crossing a bay in daylight"><figcaption>01 · Day</figcaption></figure>
+      <figure><img src="../media/night.svg" width="1200" height="800" alt="The mail plane under a crescent moon"><figcaption>02 · Night</figcaption></figure>
+    </a>
+  </section>
+
+  <section class="station" id="install">
+    <div>
+      <p class="label">01 / Install the skill</p>
+      <h2>Choose your agent.</h2>
+      <p>Choose one install method. You need Python 3.10+ to run the examples. You can leave Google signed out for now.</p>
+      <p class="fine">Review the <a href="https://github.com/Veer376/flow-takes/tree/main/skills/flow-takes">skill files</a> and <a href="https://github.com/Veer376/flow-takes/blob/main/SECURITY.md">permissions</a> first. The December 29 Snyk report at 17:07 UTC flagged the earlier v0.1.0 setup. The current release has a different connector.</p>
+    </div>
+    <div class="choice">
+      <nav class="switch" aria-label="Installer">
+        <a href="#codex" id="codex">Codex</a>
+        <a href="#claude-code" id="claude-code">Claude Code</a>
+        <a href="#terminal" id="terminal">Terminal</a>
+      </nav>
+      <div data-agent="codex">
+        <div class="console">
+          <div class="bar"><span>Paste into Codex</span><button class="copy" data-copy="cmd-codex" aria-label="Copy Codex install prompt"><span>Copy</span></button></div>
+          <pre id="cmd-codex">$skill-installer install https://github.com/Veer376/flow-takes/tree/main/skills/flow-takes</pre>
+          <p>Use the skill on your next turn. If Codex hasn’t picked it up, start a new session.</p>
+        </div>
+        <p class="fine">If Python reports a certificate error, ask the installer to use its Git method. Keep certificate verification on.</p>
+      </div>
+      <div data-agent="claude-code">
+        <div class="console">
+          <div class="bar"><span>Paste into Claude Code</span><button class="copy" data-copy="cmd-claude" aria-label="Copy Claude Code install command"><span>Copy</span></button></div>
+          <pre id="cmd-claude">/plugin install flow-takes --marketplace Veer376/flow-takes</pre>
+          <p>This adds the independent Flow Takes marketplace. Start a new session or use <code>/reload-plugins</code>.</p>
+        </div>
+        <p class="fine">Requires Claude Code 2.1.275+. On older versions, use the <a href="https://github.com/Veer376/flow-takes#installation">two-command marketplace setup</a>.</p>
+      </div>
+      <div data-agent="terminal">
+        <div class="console">
+          <div class="bar"><span>Terminal · Node.js 20+</span><button class="copy" data-copy="cmd-cli" aria-label="Copy skills CLI command"><span>Copy</span></button></div>
+          <pre id="cmd-cli">npx skills add Veer376/flow-takes -g --skill flow-takes</pre>
+          <p>Select the agents you use. Review the installer’s security report and destination before confirming.</p>
+        </div>
+        <p class="fine">Prefer a manual install? Download the <a href="https://github.com/Veer376/flow-takes/releases/latest">ZIP and SHA256SUMS</a>. Install the whole skill folder, including its Python scripts.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="station">
+    <div>
+      <p class="label">02 / Check it offline</p>
+      <h2>Day or night?</h2>
+      <p>Paste this into your agent. You should see four verified files across three shots. In the flight shot, expand <b>Compare with take 01</b> to see both versions.</p>
+      <p class="fine"><a href="https://github.com/Veer376/flow-takes/issues/1">Tell us where setup got confusing ↗</a></p>
+    </div>
+    <div class="console">
+      <div class="bar"><span>Try the example</span><button class="copy" data-copy="try-example" aria-label="Copy offline demo prompt"><span>Copy</span></button></div>
+      <pre id="try-example">Use Flow Takes to run doctor offline and tell me the version. Run the demo in a new folder and open the local review board. Stop there. Don’t set up a server, sign in, upload anything or spend credits.</pre>
+      <p>The demo uses bundled artwork. Only the flight has a second take.</p>
+    </div>
+  </section>
+
+  <section class="station">
+    <div>
+      <p class="label">03 / Optional · Connect Flow</p>
+      <h2>Use your credits.</h2>
+      <p>Live requests use the local Flow Agent API. A fresh install needs Git, <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>, Chrome and an eligible Google Flow account. You control the project and budget.</p>
+      <p class="fine">The release was tested with simulated Google responses. Live generation may incur charges and remains unverified.</p>
+    </div>
+    <div class="connection">
+      <div class="console">
+        <div class="bar"><span>Connect and plan</span><button class="copy" data-copy="connect" aria-label="Copy setup and plan prompt"><span>Copy</span></button></div>
+        <pre id="connect">Use Flow Takes to check my existing Flow Agent. Follow references/setup.md if I need a new installation. Guide me through Chrome one step at a time. Check readiness and my balance, then plan one Nano Banana 3 image of a paper fox. Show me the plan. Stop before uploading, generating or spending credits.</pre>
+        <a href="https://github.com/Veer376/flow-takes/blob/main/skills/flow-takes/references/setup.md">Connection guide ↗</a>
+      </div>
+      <ol>
+        <li>For a fresh setup, load the folder printed by <code>setup</code> under <b>chrome://extensions → Developer mode → Load unpacked</b>. Use one dedicated profile.</li>
+        <li>Sign in yourself at <a href="https://flow.google.com/">Google Flow</a>. Open your project. Keep the server running with that project’s UUID. Never paste keys or cookies into chat.</li>
+        <li>Look for <code>ready: true</code> and <code>submitted: false</code> in the status and plan. Confirm the model, estimate and spending limit before asking the agent to run the take.</li>
+      </ol>
+      <p><a href="https://github.com/Veer376/flow-takes/blob/main/skills/flow-takes/references/local.md">See all six API operations ↗</a></p>
+    </div>
+  </section>
+</main>

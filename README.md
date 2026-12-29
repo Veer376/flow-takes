@@ -1,7 +1,7 @@
 <p align="center"><a href="https://veer376.github.io/flow-takes/"><picture><source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/poster.webp"><img src=".github/readme/takes.webp" width="100%" alt="Flow Takes. Run Flow from code. A red mail plane flies over a bay by day, then by moonlight. Only the middle shot changes."></picture></a></p>
 
 <p align="center"><b>Give Codex or Claude Code programmatic access to your Google Flow credits.</b><br>Images, video, music, editable SVGs and transparent PNG layers through the local Flow Agent API.</p>
-<p align="center"><a href="https://veer376.github.io/flow-takes/">Demo</a> &nbsp;·&nbsp; <a href="#installation">Install</a> &nbsp;·&nbsp; <a href="https://veer376.github.io/flow-takes/media/flow-takes.mp4">15s walkthrough</a> &nbsp;·&nbsp; <a href="https://veer376.github.io/flow-takes/#fox">Fox film</a> &nbsp;·&nbsp; <a href="https://github.com/Veer376/flow-takes/releases/latest">Latest release</a></p>
+<p align="center"><a href="https://veer376.github.io/flow-takes/">Demo</a> &nbsp;·&nbsp; <a href="#installation">Install</a> &nbsp;·&nbsp; <a href="https://veer376.github.io/flow-takes/media/flow-takes.mp4">15s walkthrough</a> &nbsp;·&nbsp; <a href="https://veer376.github.io/flow-takes/fox/">Fox film</a> &nbsp;·&nbsp; <a href="https://github.com/Veer376/flow-takes/releases/latest">Latest release</a></p>
 
 > “Use Nano Banana 3 to make a paper fox. Split the forest into layers and save a version with the moon higher in the sky.”
 
@@ -9,30 +9,45 @@ Your agent runs Python commands against [Flow Agent](https://github.com/Veer376/
 
 ## Installation
 
-Paste this into your agent.
+[**Codex setup**](https://veer376.github.io/flow-takes/start/#codex) · [**Claude Code setup**](https://veer376.github.io/flow-takes/start/#claude-code) · [**See the offline result**](https://veer376.github.io/flow-takes/example/takes.html)
+
+Choose one installer. The skill needs Python 3.10+. Review the [source](skills/flow-takes/) and [permissions](SECURITY.md) first. The December 29 Snyk report at 17:07 UTC flagged the v0.1.0 setup. Check the version and review the current connector before connecting your account.
+
+**Codex** — paste this into Codex. If Python cannot find a trusted certificate store, ask the [skill installer](https://github.com/openai/skills#installing-a-skill) to use its Git method. Leave TLS verification enabled.
 
 ```text
-Install Flow Takes and check my local Flow Agent connection.
-npx -y skills add Veer376/flow-takes -g -y --skill flow-takes
-Follow references/setup.md. Reuse my existing runtime if compatible.
-Stop before uploading files, generating media or spending credits.
+$skill-installer install https://github.com/Veer376/flow-takes/tree/main/skills/flow-takes
 ```
 
-Use Python 3.10+ and Node.js 20+ for the skills installer. For a new Flow Agent installation, have Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and Chrome available. Your agent runs `setup` to install the pinned server and matching extension. Load the printed folder in Chrome, sign in yourself, and choose the Flow project to use. [Connection guide](skills/flow-takes/references/setup.md)
+**Claude Code** — run this in Claude Code [2.1.275 or later](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command). This adds our GitHub marketplace. Run `/reload-plugins` or start a new session.
+
+```text
+/plugin install flow-takes --marketplace Veer376/flow-takes
+```
+
+**Try it offline** — on your next turn, ask either agent to do this.
+
+```text
+Use Flow Takes to run doctor offline and tell me the version. Run the demo in a new folder and open the local review board. Stop there. Don’t set up a server, sign in, upload anything or spend credits.
+```
+
+You should see four verified files across three shots. Expand **Compare with take 01** to see the flight change from day to night. [Tell us where setup got confusing](https://github.com/Veer376/flow-takes/issues/1).
+
+**Connect Google Flow** — have the agent follow the [connection guide](skills/flow-takes/references/setup.md). For a fresh runtime, have Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and Chrome available. Your agent runs `setup` to install the pinned server and matching extension. Load the printed folder in Chrome, sign in yourself, and choose the project. Keep your keys and cookies private.
 
 **Already running Flow Agent?** Have your agent check `takes.py status` first. Reuse your compatible server and extension. Older builds may lack SVG, layers or Flow Music.
 
 <details>
 <summary>Install from a terminal, as a Claude Code plugin or from a ZIP</summary>
 
-Choose one route. For a single agent use one of these commands.
+For the skills CLI, use Node.js 20+ and select your agent. Review any warnings before confirming.
 
 ```sh
-npx -y skills add Veer376/flow-takes -g -y -a codex --skill flow-takes
-npx -y skills add Veer376/flow-takes -g -y -a claude-code --skill flow-takes
+npx skills add Veer376/flow-takes -g -a codex --skill flow-takes
+npx skills add Veer376/flow-takes -g -a claude-code --skill flow-takes
 ```
 
-For the Claude Code plugin, run these inside Claude Code.
+On older Claude Code versions, use these two commands in a session.
 
 ```text
 /plugin marketplace add Veer376/flow-takes
@@ -83,9 +98,9 @@ For a single approved command, use `create` with the same inputs and credit flag
 
 ## The Fox Who Stole the Moon
 
-<p align="center"><a href="https://veer376.github.io/flow-takes/#fox"><img src="website/media/fox/leap.webp" width="740" alt="Watch The Fox Who Stole the Moon. A paper fox leaps for a crescent moon above a forest at dusk."></a></p>
+<p align="center"><a href="https://veer376.github.io/flow-takes/fox/"><img src="website/media/fox/leap.webp" width="740" alt="Watch The Fox Who Stole the Moon. A paper fox leaps for a crescent moon above a forest at dusk."></a></p>
 
-[**Watch the film · 10 seconds**](https://veer376.github.io/flow-takes/#fox) &nbsp;·&nbsp; [See the character sheet](https://veer376.github.io/flow-takes/#fox-images) &nbsp;·&nbsp; [Peel back the forest](https://veer376.github.io/flow-takes/#fox-layers) &nbsp;·&nbsp; [Edit the SVG](https://veer376.github.io/flow-takes/#fox-svg) &nbsp;·&nbsp; [Hear the score](https://veer376.github.io/flow-takes/#fox-music)
+[**Watch the film · 10 seconds**](https://veer376.github.io/flow-takes/fox/) &nbsp;·&nbsp; [See the character sheet](https://veer376.github.io/flow-takes/#fox-images) &nbsp;·&nbsp; [Peel back the forest](https://veer376.github.io/flow-takes/#fox-layers) &nbsp;·&nbsp; [Edit the SVG](https://veer376.github.io/flow-takes/#fox-svg) &nbsp;·&nbsp; [Hear the score](https://veer376.github.io/flow-takes/#fox-music)
 
 Aryaveer made this short before the public release. Nano Banana 3 supplied the artwork, Flow Image Extract separated the forest into five layers, and Flow Music (Lyria) scored the scene. The fox and the paper stage were animated in code.
 
@@ -107,14 +122,18 @@ Use this independent integration only where permitted. Google receives the promp
 
 ## Stay up to date
 
+- **Codex skill installer or ZIP** — run `python3 "$SKILL/scripts/takes.py" check-update` using the actual skill path. Review the release. Back up any edits and move the old folder outside the skills directory before reinstalling. Keep your projects in place.
+- **Claude Code plugin** — use `/plugin marketplace update flow-takes`, then `/plugin update flow-takes@flow-takes`. Start a new session. Use `/plugin uninstall flow-takes@flow-takes` to remove it.
+- **Global skills CLI** — run the following commands.
+
 ```sh
 npx skills check flow-takes -g
 npx skills update flow-takes -g
 ```
 
-After updating the skill, stop the managed server, rerun `setup` and reload its extension. The skill pins the matching runtime revision. For a ZIP install, `python3 "$SKILL/scripts/takes.py" check-update` reports the latest release. Replace the skill folder and follow the same runtime steps.
+After updating the skill, stop the managed server, rerun `setup` and reload its extension. The skill pins the matching runtime revision.
 
-To remove the global install, stop the server, remove the extension and run `npx skills remove flow-takes -g`. The runtime and your project files stay on disk. The skills CLI [counts installs](https://skills.sh/docs/faq). Add `--no-telemetry` when installing to opt out.
+To remove the global skills CLI install, stop the server, remove the extension and run `npx skills remove flow-takes -g`. The runtime and your project files stay on disk. The skills CLI [counts installs](https://skills.sh/docs/faq). Add `--no-telemetry` when installing to opt out.
 
 [API guide](skills/flow-takes/references/local.md) · [Project commands](skills/flow-takes/references/project.md) · [Changes](CHANGELOG.md) · [Report a problem](https://github.com/Veer376/flow-takes/issues/new/choose) · [Contribute](CONTRIBUTING.md)
 

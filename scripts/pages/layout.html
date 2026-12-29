@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{image}">
+<meta property="og:image:alt" content="{alt}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../media/icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="../media/dm-sans.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site.css">
+<script src="../copy.js" defer></script>
+<script src="../{script}.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  {brand}
+  <nav aria-label="Main">
+    <a href="../#guide">How it works</a>
+    {next_link}
+    <a href="../#faq">FAQ</a>
+    <a class="git" href="https://github.com/Veer376/flow-takes">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+{content}
+{footer}
+<span class="sr" role="status" id="notice"></span>
+</body>
+</html>
