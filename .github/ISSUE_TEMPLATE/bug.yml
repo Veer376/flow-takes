@@ -1,0 +1,44 @@
+name: Report a problem
+description: Tell us where the workflow stopped, including changes to Google Flow.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a small made-up example. Remove private material, personal paths, account details, URLs and tokens. [Report security issues privately](https://github.com/Veer376/flow-takes/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: Version, system and agent
+      placeholder: "0.1.0, macOS, Python 3.13, Codex"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it stop?
+      options:
+        - Install or update
+        - Offline demo, import or review
+        - Sign-in or browser pairing
+        - Flow or Flow Music controls changed
+        - Quote or submission
+        - Download or recovery
+        - Optional local server
+        - Website
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and expected result
+      description: Do not spend credits to reproduce a problem.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include only the short error message and take state, if available. Do not paste a full journal.
+    validations:
+      required: true

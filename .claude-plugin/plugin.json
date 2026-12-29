@@ -1,0 +1,19 @@
+{
+  "name": "flow-takes",
+  "version": "0.1.0",
+  "description": "Create media in Google Flow and keep verified retakes in your project.",
+  "author": {
+    "name": "Aryaveer",
+    "url": "https://github.com/Veer376"
+  },
+  "homepage": "https://veer376.github.io/flow-takes/",
+  "repository": "https://github.com/Veer376/flow-takes",
+  "license": "Apache-2.0",
+  "keywords": [
+    "google-flow",
+    "video",
+    "image",
+    "creative",
+    "agent-skill"
+  ]
+}

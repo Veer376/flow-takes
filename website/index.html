@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow Takes — Google Flow for Codex and Claude Code</title>
+<meta name="description" content="A free agent skill for Google Flow. Create images, video, music and layered artwork. Save every version in your project and retake a single shot.">
+<meta name="theme-color" content="#fbf7ed">
+<link rel="canonical" href="https://veer376.github.io/flow-takes/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Flow Takes — Keep the good takes.">
+<meta property="og:description" content="Make media in Google Flow from your coding agent. Change one shot and keep the rest.">
+<meta property="og:image" content="https://veer376.github.io/flow-takes/media/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Flow Takes and a red mail plane over a sunlit turquoise bay.">
+<meta property="og:url" content="https://veer376.github.io/flow-takes/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="media/dm-sans.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the demo</a>
+<header class="wrap">
+  <a class="brand" href="./" aria-label="Flow Takes home"><svg viewBox="0 0 50 42" width="42" height="36" aria-hidden="true"><g transform="translate(9 0)skewX(-12)"><rect width="35" height="26" x="5" y="2" rx="5" fill="#ffb631"/><rect width="36" height="28" y="11" x="0" rx="5" fill="#f14d26"/><path d="M14 18v14l12-7Z" fill="#fffdf3"/></g></svg>Flow Takes</a>
+  <nav aria-label="Main">
+    <a href="#guide">How it works</a>
+    <a href="#install">Install</a>
+    <a href="#faq">FAQ</a>
+    <a class="git" href="https://github.com/Veer376/flow-takes">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main">
+<section class="hero wrap">
+  <div class="pitch">
+    <p class="label"><i></i> Google Flow skill · Preview</p>
+    <h1>Keep the<br>good takes<span>.</span></h1>
+    <p class="intro">Make images, videos and music in Google Flow from Codex or Claude Code. Redo one shot and keep every version in your project.</p>
+    <div class="actions">
+      <a href="#install" class="button" data-copy="prompt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy install prompt</span></a>
+      <a href="#guide" class="sub">See how <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="fine">Free and open source. Try it offline without an account.</p>
+  </div>
+  <div class="demo">
+    <div class="viewer">
+      <div class="scene" id="scene">
+        <img id="live" src="media/flight.svg" width="1200" height="800" alt="A red mail plane crossing a turquoise bay in daylight." fetchpriority="high">
+        <img id="alt" src="media/night.svg" width="1200" height="800" alt="" aria-hidden="true">
+        <div class="caption"><b id="current">02 / FLIGHT</b><b id="take">TAKE 01</b></div>
+      </div>
+      <div class="controls">
+        <div class="shots" role="group" aria-label="Choose a shot">
+          <button aria-label="Shot 1, harbor" aria-pressed="false" data-shot="0"><img src="media/harbor.svg" alt=""><span>01</span></button>
+          <button aria-label="Shot 2, flight" aria-pressed="true" data-shot="1"><img id="thumb" src="media/flight.svg" alt=""><span>02</span></button>
+          <button aria-label="Shot 3, island" aria-pressed="false" data-shot="2"><img src="media/island.svg" alt=""><span>03</span></button>
+        </div>
+        <button class="flip" id="flip" aria-controls="scene">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6"/></svg>
+          <span>Retake 02 at night</span>
+        </button>
+      </div>
+    </div>
+    <div class="under"><b>Island mail</b><span id="outcome" aria-live="polite">Interactive sample · 3 shots</span></div>
+    <noscript>The still above is from our offline demo. JavaScript lets you compare takes.</noscript>
+  </div>
+</section>
+
+<section id="guide" class="wrap guide">
+  <div class="section-title"><p class="label">01 / Workflow</p>
+    <h2>From prompt to project.</h2>
+  </div>
+  <div class="steps">
+    <article>
+      <div class="art prompt-art"><span class="bubble">Use this photo as the first frame. Show me the cost before you start.</span><svg class="cursor" viewBox="0 0 40 48" aria-hidden="true"><path d="M3 4l34 24-17 2-7 14Z" fill="#f3552c" stroke="#192d30" stroke-width="3" stroke-linejoin="round"/></svg></div>
+      <h3>Plan the shot</h3>
+      <p>Give your agent a brief and the files to use. It checks the selected settings and credit cost with you before spending.</p>
+    </article>
+    <article>
+      <div class="art papers"><img src="media/flight.svg" loading="lazy" alt="First daytime take"><img src="media/night.svg" loading="lazy" alt="Second nighttime take"></div>
+      <h3>Ask for a retake</h3>
+      <p>“Make just the flight a night scene.” Your agent saves a second take of shot 02. The harbor and the island stay as they were.</p>
+    </article>
+    <article>
+      <div class="art files"><div><b>02-flight</b><code>take-01/02-flight.svg</code><code>take-02/02-flight.svg</code></div></div>
+      <h3>Keep both files</h3>
+      <p>Flow Takes checks the downloads and builds a local review page. If a download stalls, your agent looks for the existing result in Flow before you spend more credits.</p>
+    </article>
+  </div>
+  <div class="samplelinks"><a href="example/takes.html">Open the actual review board ↗</a>
+    <a href="media/island-mail.zip" download>Download the sample ↓</a>
+    <a href="media/flow-takes.mp4">Watch the demo ▷</a></div>
+  <p class="fine">Island mail uses original illustrations bundled with the skill. The demo switches between saved files. It makes no calls to Google.</p>
+</section>
+
+<section id="install" class="wide">
+  <div class="wrap install">
+    <div><p class="label">02 / Install</p><h2>Paste this into <br>your agent.</h2>
+    <p>This setup makes the sample board on your computer. You can stop there or connect Google Flow for your own project.</p>
+    <p class="need">You’ll need Python 3.10+ and Node.js 20+ for this setup. Live creation also needs Chrome, Browser Sense and access to Google Flow.</p></div>
+    <div class="console">
+      <div class="bar"><span>Install &amp; try offline</span><button data-copy="prompt" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div>
+      <pre id="prompt">Install Flow Takes for yourself and show me its offline demo.
+npx -y skills add Veer376/flow-takes -g -y --skill flow-takes
+Follow the skill’s references/setup.md. Stop after the demo.
+Don’t sign in, upload anything or spend credits.</pre>
+      <a href="https://github.com/Veer376/flow-takes#installation">Other install options ↗</a>
+    </div>
+  </div>
+</section>
+<section class="wrap ask">
+  <p class="label">03 / Try asking</p>
+  <h2>Bring your own brief.</h2>
+  <div class="examples">
+    <article><div class="bar"><b>Image → video</b><button aria-label="Copy Image → video request" data-copy="ex0" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex0">Use Flow Takes to plan a six-second shot from the kettle photo in my project. Keep the camera still and let steam curl out of the spout.</p></article>
+    <article><div class="bar"><b>Artwork → layers</b><button aria-label="Copy Artwork → layers request" data-copy="ex1" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex1">Use Flow Takes to split my poster into transparent PNG layers. Check that they all share the same canvas.</p></article>
+    <article><div class="bar"><b>Music → project</b><button aria-label="Copy Music → project request" data-copy="ex2" class="copy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 00-2-2H5a2 2 0 00-2 2v8q0 2 2 2"/></svg><span>Copy</span></button></div><p id="ex2">Use Flow Takes to make an original instrumental for my travel film in Flow Music. If it returns two arrangements, save both so I can compare them.</p></article>
+  </div>
+</section>
+<section class="wrap faq" id="faq">
+  <div><p class="label">04 / FAQ</p><h2>Good to know.</h2></div>
+  <div>
+    <details><summary>What does it cost?</summary><p>The skill is free. Google controls model access, quotas and credit charges. Check the <a href="https://support.google.com/flow/answer/16526234?hl=en">current quote in Flow</a>. Flow Takes compares your entered quote with your approval. It cannot cap Google’s billing.</p></details>
+    <details><summary>What happens in my browser?</summary><p>Your agent uses <a href="https://github.com/Veer376/browser-sense">Browser Sense</a> to operate Flow’s visible controls. You sign in yourself. Pairing your regular Chrome through Microsoft’s Playwright Extension can give the agent access to cookies across that profile. A dedicated profile limits that access. <a href="https://github.com/Veer376/flow-takes/blob/main/SECURITY.md">Read about permissions</a>.</p></details>
+    <details><summary>Where do my files go?</summary><p>Google receives the files and prompts submitted to its services. Your agent provider can receive what the agent sees. Flow Takes saves the downloaded versions and a private journal in your chosen project. This website never receives them. You can also import files you download yourself.</p></details>
+    <details><summary>Can it work with my existing server?</summary><p>Yes, if your server supports the <a href="https://github.com/Veer376/flow-takes/blob/main/skills/flow-takes/references/local.md">local Flow API contract</a>. The optional client accepts loopback addresses only. The default browser setup doesn’t need a local server.</p></details>
+    <details><summary>What are the limits of this preview?</summary><p>Google changes the interface, and features vary by account. <a href="https://support.google.com/flow/answer/16729550?hl=en">Image Extract and SVG Editor</a> require an eligible subscription. Use automation only where permitted. The agent may need help with sign-in or finding an export. The offline example and file checks can be tested independently of paid generation. <a href="https://github.com/Veer376/flow-takes#verification">See what we tested</a>.</p></details>
+    <details><summary>How do I update or remove it?</summary><p>Use <code>npx skills update flow-takes -g</code> to update, or <code>npx skills remove flow-takes -g</code> to remove a global install. Project files and Browser Sense stay in place. <a href="https://github.com/Veer376/flow-takes/releases">Release notes ↗</a></p></details>
+  </div>
+</section>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#main"><svg viewBox="0 0 50 42" width="42" height="36" aria-hidden="true"><g transform="translate(9 0)skewX(-12)"><rect width="35" height="26" x="5" y="2" rx="5" fill="#ffb631"/><rect width="36" height="28" y="11" x="0" rx="5" fill="#f14d26"/><path d="M14 18v14l12-7Z" fill="#fffdf3"/></g></svg>Flow Takes</a>
+  <div>Made by <a href="https://github.com/Veer376">Aryaveer</a> · <a href="https://github.com/Veer376/flow-takes/blob/main/LICENSE">Apache 2.0</a> · Independent of Google.</div>
+  <a href="https://github.com/Veer376/flow-takes/issues/new/choose">Report an issue ↗</a>
+</footer>
+<span class="sr" role="status" id="notice"></span>
+</body>
+</html>

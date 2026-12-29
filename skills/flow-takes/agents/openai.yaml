@@ -1,0 +1,7 @@
+interface:
+  display_name: "Flow Takes"
+  short_description: "Make Google Flow assets and compare local takes"
+  default_prompt: "Use $flow-takes to plan three shots from my product photo and show me the cost before generation."
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#E24925"

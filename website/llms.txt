@@ -1,0 +1,13 @@
+# Flow Takes
+
+> A public preview skill for Google Flow. Plan media with an agent, keep every take, and compare verified downloads offline.
+
+- [Installation and limits](https://github.com/Veer376/flow-takes#installation)
+- [Skill instructions](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/SKILL.md)
+- [Setup](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/references/setup.md)
+- [Browser guide](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/references/browser.md)
+- [Project commands and recovery](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/references/project.md)
+- [Optional local client](https://raw.githubusercontent.com/Veer376/flow-takes/main/skills/flow-takes/references/local.md)
+- [Example board](https://veer376.github.io/flow-takes/example/takes.html)
+- [Permissions and privacy](https://github.com/Veer376/flow-takes/blob/main/SECURITY.md)
+- [Latest release](https://github.com/Veer376/flow-takes/releases/latest)

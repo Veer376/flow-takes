@@ -1,0 +1,18 @@
+{
+  "name": "flow-takes",
+  "owner": {
+    "name": "Aryaveer",
+    "url": "https://github.com/Veer376"
+  },
+  "metadata": {
+    "description": "A skill for using Google Flow from Claude Code. Plan shots, check exports and keep previous takes."
+  },
+  "plugins": [
+    {
+      "name": "flow-takes",
+      "source": "./",
+      "description": "Use Google Flow from Claude Code and keep every take in the project.",
+      "category": "productivity"
+    }
+  ]
+}

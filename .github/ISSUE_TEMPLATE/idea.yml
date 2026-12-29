@@ -1,0 +1,18 @@
+name: Suggest a workflow
+description: Describe a real project and the step Flow Takes could improve.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you making?
+      description: Use fictional names and files. Never post private material.
+    validations:
+      required: true
+  - type: textarea
+    id: step
+    attributes:
+      label: What would you like your agent to do?
+      description: Include the input, expected output and what you do by hand today.
+    validations:
+      required: true
